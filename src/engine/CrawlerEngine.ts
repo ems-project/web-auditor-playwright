@@ -25,6 +25,7 @@ import {
     parseMime,
     waitForAnimations,
 } from "./utils.js";
+import { TimeUtils } from "../utils/TimeUtils.js";
 
 type UrlDecision = { allowed: true } | { allowed: false; reason: UrlRejectionReason };
 
@@ -230,7 +231,7 @@ export class CrawlerEngine {
                 ctx.report.redirected = ctx.url !== finalTargetUrl;
                 ctx.report.host = parsed.host;
                 ctx.report.base_url = parsed.pathname;
-                ctx.report.timestamp = new Date().toISOString();
+                ctx.report.timestamp = TimeUtils.toLocalIso();
                 ctx.report.status_code = ctx.status ?? null;
                 ctx.report.message = statusMessage;
                 ctx.report.mimetype = response?.headers()["content-type"] ?? ctx.mime ?? null;
