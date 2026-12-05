@@ -175,6 +175,8 @@ npm start
 | `URL_ALLOWLIST_REGEX`                       | empty                                                            | Comma-separated list of regular expressions. If defined, only URLs matching at least one pattern will be crawled.                                                                                                                                                                                                    |
 | `URL_BLOCKLIST_REGEX`                       | empty                                                            | Comma-separated list of regular expressions. URLs matching any pattern will be excluded from crawling. Applied after allowlist.                                                                                                                                                                                      |
 | `BLOCK_NOFOLLOW`                            | `false`                                                          | If enabled, links with `rel="nofollow"` attribute will not be crawled or analyzed. This respects the nofollow directive commonly used to indicate that search engines should not follow the link.                                                                                                                    |
+| `ANIMATION_TIMEOUT_MS`                      | `5000`                                                           | Maximum time (ms) to wait for finite CSS/Web animations to finish on HTML pages before the `process` phase. `0` disables the wait. On timeout an `ANIMATION_TIMEOUT` warning is reported. Invalid values fall back to the default. Video and iframe animations are not tracked.                                      |
+| `ANIMATION_IDLE_TIME_MS`                    | `300`                                                            | Duration (ms) without running animations required to consider the page stable.                                                                                                                                                                                                                                       |
 | `CHECK_EXTERNAL_LINKS`                      | `false`                                                          | If enabled, dead link detection will also test external links. Otherwise only internal links are checked.                                                                                                                                                                                                            |
 | `LH_EVERY_N`                                | `10`                                                             | Run a Lighthouse audit every N HTML pages visited.                                                                                                                                                                                                                                                                   |
 | `REPORT_OUTPUT_DIR`                         | `./reports` (`/opt/reports` in the docker image)                 | Path to the directory used to store URL reports (one JSON file per URL).                                                                                                                                                                                                                                             |
@@ -330,6 +332,16 @@ Examples:
 | sitemap | SITEMAP_PAGE_MISSING_FROM_SITEMAP | Crawled page absent from sitemap | SEO, Integrator | Add page to sitemap            |
 
 ### HTML Accessibility
+
+| Code                               | Severity | Description                                                                                                                    |
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ANIMATION_IGNORES_REDUCED_MOTION` | error    | The page still runs animations or transitions although the browser requests `prefers-reduced-motion: reduce` (see note below). |
+| `ANIMATION_TIMEOUT`                | warning  | Finite animations did not settle within `ANIMATION_TIMEOUT_MS`.                                                                |
+
+> **Note on reduced motion:** the crawler's browser context always emulates `prefers-reduced-motion: reduce`.
+> Sites should honor this media query, for accessibility reasons (users with vestibular disorders, WCAG 2.3.3 / 2.2.2)
+> and for the performance of the audit: pages without animations are stable sooner, so the audit does not wait for them to settle.
+> Any animation still running under this setting is reported as an accessibility error.
 
 Lowercase finding codes (e.g. `area-alt` or `scrollable-region-focusable`) correspond to accessibility rules detected by the a11y-axe plugin.
 These codes match Axe’s Rule IDs (as defined by Deque Systems) and indicate specific accessibility issues identified during the audit.

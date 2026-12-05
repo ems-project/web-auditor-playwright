@@ -79,6 +79,8 @@ export type CrawlOptions = {
     reportDir: string;
     resumeRunId?: number;
     blockNofollow?: boolean;
+    animationTimeoutMs: number;
+    animationIdleTimeMs: number;
 };
 
 export type DownloadArtifact = {
@@ -189,6 +191,9 @@ export type UrlRejectionReason =
     | "nofollow_blocked";
 
 export type FindingCode =
+    // Engine
+    | "ANIMATION_TIMEOUT"
+    | "ANIMATION_IGNORES_REDUCED_MOTION"
     // Content / SEO / HTML
     | "LANGUAGE_UNDETERMINED"
     | "LANGUAGE_MISMATCHED"

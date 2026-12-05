@@ -23,6 +23,7 @@ import {
     normalizeHost,
     normalizeUrl,
     parseMime,
+    waitForAnimations,
 } from "./utils.js";
 
 type UrlDecision = { allowed: true } | { allowed: false; reason: UrlRejectionReason };
@@ -118,6 +119,7 @@ export class CrawlerEngine {
             userAgent: this.opts.userAgent,
             extraHTTPHeaders: this.opts.extraHTTPHeaders,
             ignoreHTTPSErrors: this.opts.ignoreHttpsError,
+            reducedMotion: "reduce",
         });
 
         const processOne = async (item: NextUrlCandidate) => {
@@ -240,6 +242,35 @@ export class CrawlerEngine {
                 // This provides frame loading information to plugins that need it
                 if (ctx.report.is_web) {
                     ctx.frameLoadingInfo = await FrameTracker.analyzeAndWaitForFrames(page);
+                }
+                if (ctx.report.is_web && this.opts.animationTimeoutMs > 0) {
+                    const animations = await waitForAnimations(
+                        page,
+                        this.opts.animationTimeoutMs,
+                        this.opts.animationIdleTimeMs,
+                    );
+                    if (animations.maxRunningAnimations > 0) {
+                        ctx.findings.push({
+                            plugin: "engine",
+                            category: "a11y",
+                            type: "error",
+                            code: "ANIMATION_IGNORES_REDUCED_MOTION",
+                            message:
+                                "Page animates even though prefers-reduced-motion: reduce is requested",
+                            url: ctx.url,
+                            data: { max_running_animations: animations.maxRunningAnimations },
+                        });
+                    }
+                    if (!animations.stable) {
+                        ctx.findings.push({
+                            plugin: "engine",
+                            category: "content",
+                            type: "warning",
+                            code: "ANIMATION_TIMEOUT",
+                            message: `Animations did not settle within ${this.opts.animationTimeoutMs} ms`,
+                            url: ctx.url,
+                        });
+                    }
                 }
 
                 await this.registry.runPhase("process", ctx);

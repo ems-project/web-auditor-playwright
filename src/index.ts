@@ -165,6 +165,13 @@ async function waitForSummaryServerShutdown(webUiShutdownRequested: Promise<void
     });
 }
 
+function nonNegativeInt(value: string | undefined, fallback: number): number {
+    const n = Number(value);
+    return value !== undefined && value.trim() !== "" && Number.isFinite(n) && n >= 0
+        ? Math.floor(n)
+        : fallback;
+}
+
 async function main() {
     const reportOutputDir = process.env.REPORT_OUTPUT_DIR ?? "./reports";
     const websiteId = process.env.WEBSITE_ID ?? "my_website";
@@ -428,6 +435,8 @@ async function main() {
             reportDir: path.join(reportOutputDir, websiteId),
             resumeRunId,
             blockNofollow: (process.env.BLOCK_NOFOLLOW ?? "false") === "true",
+            animationTimeoutMs: nonNegativeInt(process.env.ANIMATION_TIMEOUT_MS, 5000),
+            animationIdleTimeMs: nonNegativeInt(process.env.ANIMATION_IDLE_TIME_MS, 300),
         },
         registry,
     );

@@ -1,3 +1,4 @@
+import type { Page } from "playwright";
 export function normalizeUrl(u: string): string {
     const url = new URL(u);
     url.hash = "";
@@ -103,4 +104,56 @@ export function getStatusMessage(status?: number): string | null {
     };
 
     return map[status] ?? null;
+}
+
+export type AnimationWaitResult = {
+    stable: boolean;
+    maxRunningAnimations: number;
+};
+
+export async function waitForAnimations(
+    page: Page,
+    timeout = 5000,
+    idleTime = 300,
+): Promise<AnimationWaitResult> {
+    return page.evaluate(
+        async ({ timeout, idleTime }) => {
+            const start = performance.now();
+            let idleSince: number | null = null;
+            let maxRunningAnimations = 0;
+
+            while (performance.now() - start < timeout) {
+                const running = document
+                    .getAnimations()
+                    .filter(
+                        (animation) =>
+                            (animation.pending || animation.playState === "running") &&
+                            animation.playbackRate !== 0,
+                    );
+                maxRunningAnimations = Math.max(maxRunningAnimations, running.length);
+
+                // Infinite animations never settle: they are counted but not awaited
+                const finite = running.filter((animation) =>
+                    Number.isFinite(animation.effect?.getComputedTiming().endTime),
+                );
+
+                const now = performance.now();
+
+                if (finite.length === 0) {
+                    idleSince ??= now;
+
+                    if (now - idleSince >= idleTime) {
+                        return { stable: true, maxRunningAnimations };
+                    }
+                } else {
+                    idleSince = null;
+                }
+
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+
+            return { stable: false, maxRunningAnimations };
+        },
+        { timeout, idleTime },
+    );
 }
