@@ -13,7 +13,7 @@ describe("FrameTracker", () => {
         options: {
             iframeCount?: number;
             frameUrls?: string[];
-            frames?: string[];
+            frames?: Array<string | ReturnType<typeof createMockFrame>>;
             shouldFailFrameLoad?: boolean;
             shouldTimeoutFrameLoad?: boolean;
         } = {},
@@ -27,31 +27,39 @@ describe("FrameTracker", () => {
 
         const eventListeners: Record<string, Array<(...args: unknown[]) => void>> = {};
 
+        const mainFrame = { url: () => "https://example.com" };
+
         const mockPage = {
             locator: mock.fn(() => ({
                 count: mock.fn(async () => iframeCount),
             })),
             frames: mock.fn(() => {
-                const mainFrame = { url: () => "https://example.com" };
                 return [
                     mainFrame,
-                    ...frames.map((frameUrl) => ({
-                        url: () => frameUrl,
-                        waitForLoadState: mock.fn(
-                            async (state: string, options?: { timeout?: number }) => {
-                                if (shouldFailFrameLoad) {
-                                    throw new Error("Frame load failed");
-                                }
-                                if (shouldTimeoutFrameLoad && (options?.timeout || 0) < 10000) {
-                                    throw new Error("Frame load timeout");
-                                }
-                                return Promise.resolve();
-                            },
-                        ),
-                    })),
+                    ...frames.map((frame) =>
+                        typeof frame !== "string"
+                            ? frame
+                            : {
+                                  url: () => frame,
+                                  waitForLoadState: mock.fn(
+                                      async (state: string, options?: { timeout?: number }) => {
+                                          if (shouldFailFrameLoad) {
+                                              throw new Error("Frame load failed");
+                                          }
+                                          if (
+                                              shouldTimeoutFrameLoad &&
+                                              (options?.timeout || 0) < 10000
+                                          ) {
+                                              throw new Error("Frame load timeout");
+                                          }
+                                          return Promise.resolve();
+                                      },
+                                  ),
+                              },
+                    ),
                 ];
             }),
-            mainFrame: mock.fn(() => ({ url: () => "https://example.com" })),
+            mainFrame: mock.fn(() => mainFrame),
             on: mock.fn((event: string, listener: (...args: unknown[]) => void) => {
                 if (!eventListeners[event]) {
                     eventListeners[event] = [];
@@ -163,11 +171,10 @@ describe("FrameTracker", () => {
 
         it("should handle frame load failures gracefully", async () => {
             const frameUrls = ["https://example.com/frame1"];
-            const frames = frameUrls.map(createMockFrame);
             const mockPage = createMockPage({
                 iframeCount: 1,
                 frameUrls,
-                frames,
+                frames: frameUrls,
                 shouldFailFrameLoad: true,
             });
 
