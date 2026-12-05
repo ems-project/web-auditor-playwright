@@ -8,10 +8,13 @@ test("waitForAnimations forwards timeout and idle time to the page", async () =>
     const page = {
         evaluate: async (_fn: unknown, arg: unknown) => {
             received = arg;
-            return false;
+            return { stable: false, maxRunningAnimations: 2 };
         },
     } as unknown as Page;
 
-    assert.equal(await waitForAnimations(page, 1234, 56), false);
+    assert.deepEqual(await waitForAnimations(page, 1234, 56), {
+        stable: false,
+        maxRunningAnimations: 2,
+    });
     assert.deepEqual(received, { timeout: 1234, idleTime: 56 });
 });
