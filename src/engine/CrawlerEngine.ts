@@ -242,17 +242,19 @@ export class CrawlerEngine {
                 if (ctx.report.is_web) {
                     ctx.frameLoadingInfo = await FrameTracker.analyzeAndWaitForFrames(page);
                 }
-                const stable = await waitForAnimations(page, this.opts.animationTimeoutMs, this.opts.animationIdleTimeMs);
-                if (!stable) {
-                    const errorMessage = ErrorUtils.errorMessage("Animation stabilization timeout reached", null);
-                    ctx.findings.push({
-                        plugin: "engine",
-                        category: "content",
-                        type: "warning",
-                        code: "ANIMATION_TIMEOUT",
-                        message: errorMessage,
-                        url: ctx.url,
-                    });
+                if (this.opts.animationTimeoutMs > 0) {
+                    const stable = await waitForAnimations(page, this.opts.animationTimeoutMs, this.opts.animationIdleTimeMs);
+                    if (!stable) {
+                        const errorMessage = ErrorUtils.errorMessage("Animation stabilization timeout reached", null);
+                        ctx.findings.push({
+                            plugin: "engine",
+                            category: "content",
+                            type: "warning",
+                            code: "ANIMATION_TIMEOUT",
+                            message: errorMessage,
+                            url: ctx.url,
+                        });
+                    }
                 }
 
                 await this.registry.runPhase("process", ctx);
