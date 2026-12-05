@@ -242,7 +242,7 @@ export class CrawlerEngine {
                 if (ctx.report.is_web) {
                     ctx.frameLoadingInfo = await FrameTracker.analyzeAndWaitForFrames(page);
                 }
-                if (this.opts.animationTimeoutMs > 0) {
+                if (ctx.report.is_web && this.opts.animationTimeoutMs > 0) {
                     const stable = await waitForAnimations(
                         page,
                         this.opts.animationTimeoutMs,
