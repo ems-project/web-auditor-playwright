@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 
 import type { IPlugin, PluginPhase, ResourceContext } from "../engine/types.js";
 import { BasePlugin } from "../engine/BasePlugin.js";
+import { buildExportedReport } from "../engine/report.js";
 
 type SaveReportAsJsonPluginOptions = {
     outputDir: string;
@@ -27,7 +28,7 @@ export class SaveReportAsJsonPlugin extends BasePlugin implements IPlugin {
         const targetUrl = ctx.report.url ?? ctx.finalUrl ?? ctx.url;
         const filePath = path.join(this.options.outputDir, this.buildFileName(targetUrl));
 
-        await fs.writeFile(filePath, JSON.stringify(ctx.report, null, 4), "utf-8");
+        await fs.writeFile(filePath, JSON.stringify(buildExportedReport(ctx), null, 4), "utf-8");
     }
 
     private buildFileName(url: string): string {

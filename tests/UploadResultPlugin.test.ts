@@ -9,7 +9,19 @@ type Call = { url: string; init: RequestInit };
 function buildContext(url = "https://example.com/page"): ResourceContext {
     return {
         url,
-        findings: [] as Finding[],
+        findings: [
+            {
+                plugin: "p",
+                category: "html",
+                type: "error",
+                code: "E1",
+                message: "bad",
+                url,
+                data: { a: 1 },
+            },
+            { plugin: "p", category: "seo", type: "warning", code: "W1", message: "meh", url },
+            { plugin: "p", category: "seo", type: "info", code: "I1", message: "ok", url },
+        ] as Finding[],
         auditors: [] as string[],
         engineState: { any: {} },
         report: { url },
@@ -53,8 +65,20 @@ describe("UploadResultPlugin", () => {
             "Content-Type": "application/json",
             Authorization: "Bearer token",
         });
-        assert.equal(calls[0].init.body, JSON.stringify(ctx.report));
-        assert.equal(ctx.findings.length, 0);
+        assert.deepEqual(JSON.parse(calls[0].init.body as string), {
+            url: "https://example.com/page",
+            errors: [
+                {
+                    type: "error",
+                    category: "html",
+                    code: "E1",
+                    message: "bad",
+                    data: '{"a":1}',
+                },
+            ],
+            warnings: [{ type: "warning", category: "seo", code: "W1", message: "meh", data: "" }],
+        });
+        assert.equal(ctx.findings.length, 3);
     });
 
     it("retries on server errors then succeeds", async () => {
@@ -64,7 +88,7 @@ describe("UploadResultPlugin", () => {
         await plugin.run("finally", ctx);
 
         assert.equal(calls.length, 2);
-        assert.equal(ctx.findings.length, 0);
+        assert.equal(ctx.findings.length, 3);
     });
 
     it("emits a warning once retries are exhausted", async () => {
@@ -74,9 +98,9 @@ describe("UploadResultPlugin", () => {
         await plugin.run("finally", ctx);
 
         assert.equal(calls.length, 3);
-        assert.equal(ctx.findings.length, 1);
-        assert.equal(ctx.findings[0].code, "UPLOAD_RESULT_FAILED");
-        assert.equal(ctx.findings[0].type, "warning");
+        assert.equal(ctx.findings.length, 4);
+        assert.equal(ctx.findings[3].code, "UPLOAD_RESULT_FAILED");
+        assert.equal(ctx.findings[3].type, "warning");
     });
 
     it("does not retry on non-retryable client errors", async () => {
@@ -86,6 +110,6 @@ describe("UploadResultPlugin", () => {
         await plugin.run("finally", ctx);
 
         assert.equal(calls.length, 1);
-        assert.equal(ctx.findings[0].code, "UPLOAD_RESULT_FAILED");
+        assert.equal(ctx.findings[3].code, "UPLOAD_RESULT_FAILED");
     });
 });

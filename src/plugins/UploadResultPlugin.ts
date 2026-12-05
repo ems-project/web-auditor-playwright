@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 
 import type { IPlugin, PluginPhase, ResourceContext } from "../engine/types.js";
 import { BasePlugin } from "../engine/BasePlugin.js";
+import { buildExportedReport } from "../engine/report.js";
 import { ErrorUtils } from "../utils/ErrorUtils.js";
 
 export const UID_PLACEHOLDER = "%uid%";
@@ -55,7 +56,7 @@ export class UploadResultPlugin extends BasePlugin implements IPlugin {
     async run(_phase: PluginPhase, ctx: ResourceContext): Promise<void> {
         const targetUrl = ctx.report.url ?? ctx.finalUrl ?? ctx.url;
         const endpoint = this.buildEndpoint(targetUrl);
-        const body = JSON.stringify(ctx.report);
+        const body = JSON.stringify(buildExportedReport(ctx));
 
         try {
             await this.uploadWithRetries(endpoint, body);
