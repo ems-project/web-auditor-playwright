@@ -59,7 +59,10 @@ export class TextUtils {
         );
     }
 
-    static parseHttpHeadersJson(env?: string): Record<string, string> | undefined {
+    static parseHttpHeadersJson(
+        env?: string,
+        envName = "PLAYWRIGHT_EXTRA_HTTP_HEADERS",
+    ): Record<string, string> | undefined {
         const trimmed = env?.trim();
         if (!trimmed) {
             return undefined;
@@ -70,26 +73,24 @@ export class TextUtils {
             parsed = JSON.parse(trimmed);
         } catch (error) {
             throw new Error(
-                `Invalid PLAYWRIGHT_EXTRA_HTTP_HEADERS JSON: ${
+                `Invalid ${envName} JSON: ${
                     error instanceof Error ? error.message : String(error)
                 }`,
             );
         }
 
         if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("PLAYWRIGHT_EXTRA_HTTP_HEADERS must be a JSON object");
+            throw new Error(`${envName} must be a JSON object`);
         }
 
         const headers: Record<string, string> = {};
         for (const [name, value] of Object.entries(parsed)) {
             const headerName = name.trim();
             if (!headerName) {
-                throw new Error("PLAYWRIGHT_EXTRA_HTTP_HEADERS contains an empty header name");
+                throw new Error(`${envName} contains an empty header name`);
             }
             if (typeof value !== "string") {
-                throw new Error(
-                    `PLAYWRIGHT_EXTRA_HTTP_HEADERS value for "${headerName}" must be a string`,
-                );
+                throw new Error(`${envName} value for "${headerName}" must be a string`);
             }
             headers[headerName] = value;
         }
