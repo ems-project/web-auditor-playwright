@@ -191,6 +191,8 @@ export type UrlRejectionReason =
     | "nofollow_blocked";
 
 export type FindingCode =
+    // Engine
+    | "ANIMATION_TIMEOUT"
     // Content / SEO / HTML
     | "LANGUAGE_UNDETERMINED"
     | "LANGUAGE_MISMATCHED"
