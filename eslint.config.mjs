@@ -4,6 +4,9 @@ import prettier from "eslint-config-prettier";
 
 export default [
     {
+        ignores: [".*/"],
+    },
+    {
         files: ["**/*.ts"],
         languageOptions: {
             parser: tsparser,
