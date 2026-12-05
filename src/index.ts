@@ -428,6 +428,8 @@ async function main() {
             reportDir: path.join(reportOutputDir, websiteId),
             resumeRunId,
             blockNofollow: (process.env.BLOCK_NOFOLLOW ?? "false") === "true",
+            animationTimeoutMs: Number(process.env.ANIMATION_TIMEOUT_MS ?? 5000),
+            animationIdleTimeMs: Number(process.env.ANIMATION_IDLE_TIME_MS ?? 300),
         },
         registry,
     );

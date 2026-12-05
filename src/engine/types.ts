@@ -79,6 +79,8 @@ export type CrawlOptions = {
     reportDir: string;
     resumeRunId?: number;
     blockNofollow?: boolean;
+    animationTimeoutMs: number;
+    animationIdleTimeMs: number;
 };
 
 export type DownloadArtifact = {

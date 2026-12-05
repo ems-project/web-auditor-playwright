@@ -1,3 +1,4 @@
+import type { Page } from 'playwright';
 export function normalizeUrl(u: string): string {
     const url = new URL(u);
     url.hash = "";
@@ -103,4 +104,43 @@ export function getStatusMessage(status?: number): string | null {
     };
 
     return map[status] ?? null;
+}
+
+export async function waitForAnimations(
+    page: Page,
+    timeout = 5000,
+    idleTime = 300,
+): Promise<boolean> {
+    return page.evaluate(async ({ timeout, idleTime }) => {
+        const start = performance.now();
+        let idleSince: number | null = null;
+
+        while (performance.now() - start < timeout) {
+            const animations = document.getAnimations()
+                .filter(animation =>
+                    (animation.pending ||
+                        animation.playState === 'running') &&
+                    animation.playbackRate !== 0 &&
+                    Number.isFinite(
+                        animation.effect?.getComputedTiming().endTime
+                    )
+                );
+
+            const now = performance.now();
+
+            if (animations.length === 0) {
+                idleSince ??= now;
+
+                if (now - idleSince >= idleTime) {
+                    return true;
+                }
+            } else {
+                idleSince = null;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+
+        return false;
+    }, { timeout, idleTime });
 }
