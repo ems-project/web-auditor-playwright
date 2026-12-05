@@ -119,6 +119,7 @@ export class CrawlerEngine {
             userAgent: this.opts.userAgent,
             extraHTTPHeaders: this.opts.extraHTTPHeaders,
             ignoreHTTPSErrors: this.opts.ignoreHttpsError,
+            reducedMotion: "reduce",
         });
 
         const processOne = async (item: NextUrlCandidate) => {
