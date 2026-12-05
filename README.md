@@ -1,8 +1,10 @@
 # Web Auditor (Playwright)
 
-Web Auditor is an open-source website auditing tool designed to analyze and improve the quality of informational websites.
+Web Auditor is an open-source website auditing tool designed to analyze and improve the quality of informational
+websites.
 
-Built on top of Playwright, it crawls websites and runs a series of customizable plugins to detect issues across multiple domains such as accessibility, SEO, performance, and best practices.
+Built on top of Playwright, it crawls websites and runs a series of customizable plugins to detect issues across
+multiple domains such as accessibility, SEO, performance, and best practices.
 
 ## Features
 
@@ -62,7 +64,8 @@ The tool can be configured using [environment variables](#environment-variables)
 
 ## Installing Playwright and launch an audit locally
 
-To use Web Auditor locally, you first need to install Playwright and its required browsers. After cloning the repository, install the project dependencies using:
+To use Web Auditor locally, you first need to install Playwright and its required browsers. After cloning the
+repository, install the project dependencies using:
 
 ```bash
 npm install
@@ -74,7 +77,9 @@ Then, install Playwright along with the supported browsers:
 npx playwright install
 ```
 
-This command downloads the necessary browser binaries (Chromium, Firefox, and WebKit). If you are running the project in a restricted environment (e.g., corporate network or Docker), make sure all required system dependencies are available. For Linux environments, you may need to run:
+This command downloads the necessary browser binaries (Chromium, Firefox, and WebKit). If you are running the project in
+a restricted environment (e.g., corporate network or Docker), make sure all required system dependencies are available.
+For Linux environments, you may need to run:
 
 ```shell
 npx playwright install-deps
@@ -88,13 +93,16 @@ START_URL=htttps://your-site.com RATE_LIMIT_MS=400 WEBSITE_ID=your_site npm star
 
 Press `s` to gracefully stop the audit and generate the report.
 
-If an audit was stopped gracefully, you can resume it later with `RESUME_RUN_ID`. The crawler reloads the persisted state, resumes the queued URLs, and keeps using the same audit database.
+If an audit was stopped gracefully, you can resume it later with `RESUME_RUN_ID`. The crawler reloads the persisted
+state, resumes the queued URLs, and keeps using the same audit database.
 
 ```shell
 RESUME_RUN_ID=42 WEBSITE_ID=your_site npm start
 ```
 
-You can also use `RESUME_RUN_ID` to regenerate `report.json`, `report.xlsx` and `sitemap.xml` from a previous crawl stored in the same report directory. This is useful when the crawl is already complete and you want to rebuild the final artifacts from the existing database.
+You can also use `RESUME_RUN_ID` to regenerate `report.json`, `report.xlsx` and `sitemap.xml` from a previous crawl
+stored in the same report directory. This is useful when the crawl is already complete and you want to rebuild the final
+artifacts from the existing database.
 
 ## Build & run a docker image locally
 
@@ -152,7 +160,7 @@ npm start
 ```
 
 | Variable                                    | Default                                                          | Description                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|---------------------------------------------|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `START_URL`                                 | `https://example.org`                                            | The initial URL where the crawler starts. All discovered pages will be crawled starting from this entry point.                                                                                                                                                                                                                                                   |
 | `WEBSITE_ID`                                | `my_website`                                                     | Used to saved the report in the `REPORT_OUTPUT_DIR` directory.                                                                                                                                                                                                                                                                                                   |
 | `RESUME_RUN_ID`                             | empty                                                            | If defined, resumes a previous crawl run stored in the current `REPORT_OUTPUT_DIR/WEBSITE_ID/audit.db`.<br/> It restores the persisted plugin state saved during a graceful stop, continues with queued URLs, and can also be used to regenerate `report.json`, `report.xlsx` and `sitemap.xml` from an older crawl.                                             |
@@ -250,7 +258,7 @@ These parameters are the most important for controlling crawler performance:
 Typical values:
 
 | Value | Use Case                                             |
-| ----- | ---------------------------------------------------- |
+|-------|------------------------------------------------------|
 | `1`   | Debugging                                            |
 | `2-3` | Safe crawling                                        |
 | `5`   | Faster crawl                                         |
@@ -263,7 +271,7 @@ Typical values:
 Examples:
 
 | Value  | Behavior          |
-| ------ | ----------------- |
+|--------|-------------------|
 | `0`    | No rate limiting  |
 | `200`  | Fast crawl        |
 | `500`  | Balanced          |
@@ -274,7 +282,7 @@ Examples:
 ### Content / SEO / HTML
 
 | Plugin             | Code                       | Description                                                       | Profiles           | Recommended Actions                          |
-| ------------------ | -------------------------- | ----------------------------------------------------------------- | ------------------ | -------------------------------------------- |
+|--------------------|----------------------------|-------------------------------------------------------------------|--------------------|----------------------------------------------|
 | language-detection | LANGUAGE_UNDETERMINED      | Language not detected                                             | Copywriter         | Define lang                                  |
 | language-detection | LANGUAGE_DETECTION_SKIPPED | Detection skipped                                                 | Integrator         | Adjust config                                |
 | language-detection | LANGUAGE_MISMATCHED        | Detected language does not match the resource's defined language. | Copywriter         | Adjust content                               |
@@ -305,7 +313,7 @@ Examples:
 ### URL / Crawl
 
 | Plugin              | Code                      | Description           | Profiles       | Recommended Actions |
-| ------------------- | ------------------------- | --------------------- | -------------- | ------------------- |
+|---------------------|---------------------------|-----------------------|----------------|---------------------|
 | html-processor      | MISSING_URL               | URL missing           | Integrator     | Fix                 |
 | html-processor      | EMPTY_URL                 | Empty URL             | Integrator     | Fix                 |
 | html-processor      | NOT_PARSABLE_URL          | Invalid URL           | Integrator     | Fix                 |
@@ -315,7 +323,7 @@ Examples:
 ### Robots.txt
 
 | Plugin     | Code                           | Description                   | Profiles        | Recommended Actions   |
-| ---------- | ------------------------------ | ----------------------------- | --------------- | --------------------- |
+|------------|--------------------------------|-------------------------------|-----------------|-----------------------|
 | robots-txt | ROBOTS_TXT_USER_AGENT_MISSING  | Missing `User-agent: *` group | SEO, Integrator | Add wildcard group    |
 | robots-txt | ROBOTS_TXT_SITEMAP_MISSING     | Missing sitemap declaration   | SEO, Integrator | Add Sitemap           |
 | robots-txt | ROBOTS_TXT_CRAWL_DELAY_MISSING | Missing crawl delay           | Infra, SEO      | Add Crawl-delay       |
@@ -328,7 +336,7 @@ Examples:
 ### Sitemap
 
 | Plugin  | Code                              | Description                      | Profiles        | Recommended Actions            |
-| ------- | --------------------------------- | -------------------------------- | --------------- | ------------------------------ |
+|---------|-----------------------------------|----------------------------------|-----------------|--------------------------------|
 | sitemap | SITEMAP_INVALID_XML               | Invalid sitemap XML              | Integrator      | Fix sitemap serialization      |
 | sitemap | SITEMAP_INVALID_ROOT              | Invalid sitemap root element     | Integrator, SEO | Use `urlset` or `sitemapindex` |
 | sitemap | SITEMAP_INVALID_URL               | Invalid sitemap `loc`            | Integrator, SEO | Fix invalid or missing URLs    |
@@ -338,24 +346,28 @@ Examples:
 ### HTML Accessibility
 
 | Code                               | Severity | Description                                                                                                                    |
-| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+|------------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
 | `ANIMATION_IGNORES_REDUCED_MOTION` | error    | The page still runs animations or transitions although the browser requests `prefers-reduced-motion: reduce` (see note below). |
 | `ANIMATION_TIMEOUT`                | warning  | Finite animations did not settle within `ANIMATION_TIMEOUT_MS`.                                                                |
 
 > **Note on reduced motion:** the crawler's browser context always emulates `prefers-reduced-motion: reduce`.
 > Sites should honor this media query, for accessibility reasons (users with vestibular disorders, WCAG 2.3.3 / 2.2.2)
-> and for the performance of the audit: pages without animations are stable sooner, so the audit does not wait for them to settle.
+> and for the performance of the audit: pages without animations are stable sooner, so the audit does not wait for them
+> to settle.
 > Any animation still running under this setting is reported as an accessibility error.
 
-Lowercase finding codes (e.g. `area-alt` or `scrollable-region-focusable`) correspond to accessibility rules detected by the a11y-axe plugin.
-These codes match Axe’s Rule IDs (as defined by Deque Systems) and indicate specific accessibility issues identified during the audit.
+Lowercase finding codes (e.g. `area-alt` or `scrollable-region-focusable`) correspond to accessibility rules detected by
+the a11y-axe plugin.
+These codes match Axe’s Rule IDs (as defined by Deque Systems) and indicate specific accessibility issues identified
+during the audit.
 Each rule represents a known accessibility requirement based on standards such as WCAG.
-You can find detailed explanations, examples, and remediation guidance for each rule on the [official Axe documentation website](https://dequeuniversity.com/rules/axe/4.11).
+You can find detailed explanations, examples, and remediation guidance for each rule on
+the [official Axe documentation website](https://dequeuniversity.com/rules/axe/4.11).
 
 ### Content extraction
 
 | Plugin                                        | Code                                  | Description                         | Profiles               | Recommended Actions         |
-| --------------------------------------------- | ------------------------------------- | ----------------------------------- | ---------------------- | --------------------------- |
+|-----------------------------------------------|---------------------------------------|-------------------------------------|------------------------|-----------------------------|
 | pdf-extractor, docx-extractor, text-extractor | TEXT_EXTRACTION_FAILED                | Text extraction failed              | Integrator             | Check parser / dependencies |
 | text-extractor                                | TEXT_EXTRACTION_SKIPPED_TOO_LARGE     | Extraction skipped due to size      | Infra                  | Same as above               |
 | pdf-extractor                                 | PDF_EXTRACTION_FAILED                 | Extraction failed                   | Integrator             | Check PDF                   |
@@ -370,7 +382,7 @@ You can find detailed explanations, examples, and remediation guidance for each 
 ### PDF Accessibility
 
 | Plugin            | Code                                  | Description       | Profiles   | Recommended Actions |
-| ----------------- | ------------------------------------- | ----------------- | ---------- | ------------------- |
+|-------------------|---------------------------------------|-------------------|------------|---------------------|
 | pdf-accessibility | PDF_ACCESSIBILITY_AUDIT_FAILED        | Audit failed      | Integrator | Debug               |
 | pdf-accessibility | PDF_ACCESSIBILITY_NOT_TAGGED          | Not tagged        | Integrator | Add tags            |
 | pdf-accessibility | PDF_ACCESSIBILITY_LINKS_NOT_DETECTED  | Links missing     | Integrator | Add links           |
@@ -383,28 +395,32 @@ You can find detailed explanations, examples, and remediation guidance for each 
 ### Download / Files
 
 | Plugin           | Code                           | Description       | Profiles   | Recommended Actions |
-| ---------------- | ------------------------------ | ----------------- | ---------- | ------------------- |
+|------------------|--------------------------------|-------------------|------------|---------------------|
 | downloader       | MIME_UNKNOWN                   | Unknown MIME type | Integrator | Fix headers         |
 | downloader       | DOWNLOAD_FAILED                | Download failed   | Integrator | Fix URL/server      |
 | clean-downloaded | DOWNLOADED_FILE_CLEANUP_FAILED | Cleanup failed    | Infra      | Fix FS rights       |
 
 ### Upload result
 
+Per-URL JSON reports (`pages/*.json`) and uploaded results contain two extra attributes, `errors` and `warnings`: arrays
+of `{ type, category, code, message, data }` objects, where `data` is a JSON-encoded string (empty when the finding has
+no data).
+
 | Code                   | Severity | Description                                                          |
-| ---------------------- | -------- | -------------------------------------------------------------------- |
+|------------------------|----------|----------------------------------------------------------------------|
 | `UPLOAD_RESULT_FAILED` | warning  | The audit result could not be uploaded after all configured retries. |
 
 ### Console
 
 | Plugin  | Code                      | Description      | Profiles   | Recommended Actions |
-| ------- | ------------------------- | ---------------- | ---------- | ------------------- |
+|---------|---------------------------|------------------|------------|---------------------|
 | console | CONSOLE_WARNINGS_DETECTED | Console warnings | Integrator | Fix warnings        |
 | console | CONSOLE_ERRORS_DETECTED   | Console errors   | Integrator | Fix errors          |
 
 ### Security Headers
 
 | Plugin           | Code                                | Description                          | Profiles   | Recommended Actions |
-| ---------------- | ----------------------------------- | ------------------------------------ | ---------- | ------------------- |
+|------------------|-------------------------------------|--------------------------------------|------------|---------------------|
 | security-headers | SECURITY_HEADERS_SCORE              | Global score                         | Infra      | Improve headers     |
 | security-headers | COOKIE_SAMESITE_NONE_WITHOUT_SECURE | SameSite=None without Secure         | Integrator | Add Secure flag     |
 | security-headers | COOKIE_INVALID_SAMESITE             | Invalid SameSite value               | Integrator | Fix attribute       |
@@ -435,7 +451,7 @@ You can find detailed explanations, examples, and remediation guidance for each 
 ### TLS/Certificate
 
 | Plugin          | Code                            | Description                                  | Profiles         | Recommended Actions                               |
-| --------------- | ------------------------------- | -------------------------------------------- | ---------------- | ------------------------------------------------- |
+|-----------------|---------------------------------|----------------------------------------------|------------------|---------------------------------------------------|
 | tls-certificate | TLS_CERTIFICATE_SHORT_CHAIN     | Certificate chain is incomplete or too short | Infra, Webmaster | Fix certificate chain, include intermediate certs |
 | tls-certificate | TLS_CERTIFICATE_WEAK_CIPHER     | Weak cipher suites detected                  | Infra            | Disable weak ciphers, enforce modern TLS          |
 | tls-certificate | TLS_CERTIFICATE_OLD_TLS_VERSION | Deprecated TLS version used                  | Infra            | Enforce TLS 1.2+ or 1.3                           |
@@ -454,7 +470,7 @@ You can find detailed explanations, examples, and remediation guidance for each 
 ### Network / IP
 
 | Plugin     | Code                   | Description        | Profiles  | Recommended Actions |
-| ---------- | ---------------------- | ------------------ | --------- | ------------------- |
+|------------|------------------------|--------------------|-----------|---------------------|
 | ip-support | IPV6_UNREACHABLE       | IPv6 not reachable | Infra     | Fix network         |
 | ip-support | IPV4_UNREACHABLE       | IPv4 not reachable | Infra     | Fix network         |
 | ip-support | IPV6_MISSING           | No IPv6 support    | Infra     | Add IPv6            |
@@ -466,7 +482,7 @@ You can find detailed explanations, examples, and remediation guidance for each 
 ### Performances
 
 | Plugin              | Code                      | Description         | Profiles   | Recommended Actions    |
-| ------------------- | ------------------------- | ------------------- | ---------- | ---------------------- |
+|---------------------|---------------------------|---------------------|------------|------------------------|
 | performance-metrics | LARGE_RESOURCES_DETECTED  | Large assets        | Integrator | Optimize images/assets |
 | performance-metrics | SLOW_RESOURCES_DETECTED   | Slow resources      | Integrator | Optimize loading       |
 | performance-metrics | FAILED_RESOURCES_DETECTED | Failed requests     | Integrator | Fix broken resources   |
@@ -485,30 +501,36 @@ The `image-audit` plugin inspects HTML `<img>` usage and emits the following per
 A below-the-fold image does not use `loading="lazy"`.
 
 Why it matters:
-Images that are initially outside the viewport may still be fetched eagerly, which increases network contention and slows down meaningful rendering.
+Images that are initially outside the viewport may still be fetched eagerly, which increases network contention and
+slows down meaningful rendering.
 
 Typical fix:
-Add `loading="lazy"` to non-critical images rendered below the fold, or adjust the image plugin thresholds if the page has a justified eager-loading strategy.
+Add `loading="lazy"` to non-critical images rendered below the fold, or adjust the image plugin thresholds if the page
+has a justified eager-loading strategy.
 
 #### `IMAGE_MISSING_DIMENSIONS`
 
 An image is rendered without explicit `width` and/or `height` attributes.
 
 Why it matters:
-Missing intrinsic dimensions can contribute to layout shifts during page load, especially when image assets load after text and surrounding components.
+Missing intrinsic dimensions can contribute to layout shifts during page load, especially when image assets load after
+text and surrounding components.
 
 Typical fix:
-Set explicit `width` and `height` attributes matching the image ratio, or render the image through a component that reserves the correct layout space.
+Set explicit `width` and `height` attributes matching the image ratio, or render the image through a component that
+reserves the correct layout space.
 
 #### `IMAGE_NON_OPTIMIZED_FORMAT`
 
 An image uses a legacy raster format without an obvious modern alternative such as AVIF or WebP.
 
 Why it matters:
-JPEG, PNG, GIF, BMP, and TIFF assets are often heavier than equivalent modern encodings, especially when no responsive `<picture>` source is provided.
+JPEG, PNG, GIF, BMP, and TIFF assets are often heavier than equivalent modern encodings, especially when no responsive
+`<picture>` source is provided.
 
 Typical fix:
-Prefer AVIF or WebP when compatible with your delivery stack, or serve responsive image sources through `<picture>` and `source[type]`.
+Prefer AVIF or WebP when compatible with your delivery stack, or serve responsive image sources through `<picture>` and
+`source[type]`.
 
 ### Image Metadata
 
@@ -519,10 +541,12 @@ The `image-metadata` plugin extracts technical metadata from downloaded image fi
 Image metadata extraction was skipped because the downloaded file is larger than `IMAGE_METADATA_MAX_FILE_SIZE_BYTES`.
 
 Why it matters:
-Very large binaries are expensive to read and parse during a crawl, especially when the goal is metadata inspection rather than full media processing.
+Very large binaries are expensive to read and parse during a crawl, especially when the goal is metadata inspection
+rather than full media processing.
 
 Typical fix:
-Raise `IMAGE_METADATA_MAX_FILE_SIZE_BYTES` if large source files are expected, or keep the threshold low to preserve crawl throughput.
+Raise `IMAGE_METADATA_MAX_FILE_SIZE_BYTES` if large source files are expected, or keep the threshold low to preserve
+crawl throughput.
 
 #### `IMAGE_METADATA_EXTRACTION_FAILED`
 
@@ -532,19 +556,24 @@ Why it matters:
 This usually means the file is corrupted, mislabeled, truncated, or uses a structure the parser does not recognize.
 
 Typical fix:
-Validate the downloaded asset, verify the MIME type and file integrity, or extend the parser if the format is intentionally supported in your workflow.
+Validate the downloaded asset, verify the MIME type and file integrity, or extend the parser if the format is
+intentionally supported in your workflow.
 
 #### `IMAGE_COPYRIGHT_MISSING`
 
 The image metadata does not contain copyright information.
 
 Why it matters:
-Missing copyright metadata weakens ownership traceability and can make downstream reuse, legal review, or DAM workflows harder to enforce.
+Missing copyright metadata weakens ownership traceability and can make downstream reuse, legal review, or DAM workflows
+harder to enforce.
 
 Typical fix:
-Write copyright information into the source asset metadata before publication, or explicitly exempt assets that are not expected to carry rights metadata.
+Write copyright information into the source asset metadata before publication, or explicitly exempt assets that are not
+expected to carry rights metadata.
 
-The plugin writes extracted metadata into `report.metas` using keys such as `image_mime`, `image_format`, `image_width`, `image_height`, `image_bit_depth`, `image_color_type`, `image_progressive`, `image_animated`, `image_exif_orientation`, and `image_copyright` when available.
+The plugin writes extracted metadata into `report.metas` using keys such as `image_mime`, `image_format`, `image_width`,
+`image_height`, `image_bit_depth`, `image_color_type`, `image_progressive`, `image_animated`, `image_exif_orientation`,
+and `image_copyright` when available.
 
 ### Hreflang
 
@@ -555,7 +584,8 @@ The `hreflang` plugin audits alternate language declarations on HTML pages and c
 No `link[rel="alternate"][hreflang]` tags were found on the page.
 
 Why it matters:
-This usually means localized variants are not declared for search engines, which can reduce the quality of international targeting.
+This usually means localized variants are not declared for search engines, which can reduce the quality of international
+targeting.
 
 Typical fix:
 Add `hreflang` alternate links in the page head for each language or regional variant you publish.
@@ -575,10 +605,12 @@ Use values such as `fr`, `fr-BE`, `nl-NL`, or `x-default`. Avoid underscores.
 The self-referencing `hreflang` value does not match the page language detected or declared by the auditor.
 
 Why it matters:
-If a page identifies itself as one language while its own `hreflang` points to another, search engines receive conflicting signals.
+If a page identifies itself as one language while its own `hreflang` points to another, search engines receive
+conflicting signals.
 
 Typical fix:
-Ensure the page language, the `lang` attribute, the textual content, and the self-referencing `hreflang` all describe the same language.
+Ensure the page language, the `lang` attribute, the textual content, and the self-referencing `hreflang` all describe
+the same language.
 
 #### `HREFLANG_SELF_REFERENCE_MISSING`
 
@@ -612,10 +644,12 @@ Keep only one unique alternate declaration per `hreflang` and target URL pair.
 
 #### `HREFLANG_CROSS_LINK_MISSING`
 
-A page links to an alternate language page, but the target page does not link back to the source page in its own `hreflang` set.
+A page links to an alternate language page, but the target page does not link back to the source page in its own
+`hreflang` set.
 
 Why it matters:
-`hreflang` relationships are expected to be reciprocal. Missing return links weaken the consistency of the alternate cluster.
+`hreflang` relationships are expected to be reciprocal. Missing return links weaken the consistency of the alternate
+cluster.
 
 Typical fix:
 Ensure every alternate page declares the full cluster, including a return link to each related page.
@@ -662,7 +696,8 @@ Why it matters:
 Excessive inline styling usually makes front-end code harder to maintain and reduces style reuse and consistency.
 
 Typical fix:
-Move repeated inline styles into shared CSS classes or external stylesheets, or adjust the threshold if the page has a justified exception.
+Move repeated inline styles into shared CSS classes or external stylesheets, or adjust the threshold if the page has a
+justified exception.
 
 #### `STYLE_TAGS_EXCESSIVE`
 
@@ -672,17 +707,20 @@ Why it matters:
 A high number of style blocks often signals fragmented CSS generation, duplicated styles, or weak asset consolidation.
 
 Typical fix:
-Merge redundant style blocks, move page-level CSS into bundled stylesheets, or raise the threshold only when the platform legitimately injects scoped styles.
+Merge redundant style blocks, move page-level CSS into bundled stylesheets, or raise the threshold only when the
+platform legitimately injects scoped styles.
 
 #### `CSS_SMOOTH_SCROLL_VALIDATION_RISK`
 
 The page contains a `scroll-behavior: smooth` rule.
 
 Why it matters:
-Smooth scrolling may interfere with form validation UX, especially when scripts scroll users to invalid fields or error summaries.
+Smooth scrolling may interfere with form validation UX, especially when scripts scroll users to invalid fields or error
+summaries.
 
 Typical fix:
-Remove or scope `scroll-behavior: smooth` where form validation flows rely on immediate focus and positioning, or explicitly disable smooth scrolling in those contexts.
+Remove or scope `scroll-behavior: smooth` where form validation flows rely on immediate focus and positioning, or
+explicitly disable smooth scrolling in those contexts.
 
 ## Contributing
 
