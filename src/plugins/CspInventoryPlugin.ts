@@ -158,7 +158,7 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
             } of pageState.requests) {
                 // Only skip if this exact resource was blocked (resource-level exclusion)
                 const isResourceBlocked = pageState.blockedResources.some(
-                    (blocked) => blocked.url === url && blocked.resourceType === resourceType
+                    (blocked) => blocked.url === url && blocked.resourceType === resourceType,
                 );
                 if (isResourceBlocked) {
                     continue;
@@ -286,12 +286,17 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
                                 blocked[domain] = {
                                     directive: resource.directive,
                                     violationType: resource.violationType,
-                                    resourceTypes: resource.resourceType ? [resource.resourceType] : [],
+                                    resourceTypes: resource.resourceType
+                                        ? [resource.resourceType]
+                                        : [],
                                     count: 0,
                                     message: resource.message,
                                     exampleUrls: [],
                                 };
-                            } else if (resource.resourceType && !blocked[domain].resourceTypes.includes(resource.resourceType)) {
+                            } else if (
+                                resource.resourceType &&
+                                !blocked[domain].resourceTypes.includes(resource.resourceType)
+                            ) {
                                 blocked[domain].resourceTypes.push(resource.resourceType);
                             }
                             const entry = blocked[domain];
@@ -299,14 +304,14 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
                             if (
                                 entry.exampleUrls.length < this.maxExampleUrls &&
                                 !entry.exampleUrls.includes(resource.url)
-                                ) {
+                            ) {
                                 entry.exampleUrls.push(resource.url);
-                                }
-                            } catch {
+                            }
+                        } catch {
                             // Skip invalid URLs
-                                }
                         }
                     }
+                }
 
                 let message = "";
                 if (blockedCount > 0 && reportOnlyCount > 0) {
@@ -378,7 +383,7 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
 
         // Collect unique origins and total request counts per directive
         const byDirective: Record<string, { origins: Set<string>; count: number }> = {};
-        
+
         // Add external resources (allowed)
         for (const entry of entries) {
             if (!byDirective[entry.directive]) {
@@ -392,7 +397,7 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
         const stateBlocked = state.blockedResources || [];
         for (const blockedResource of stateBlocked) {
             try {
-                const origin = (new URL(blockedResource.url)).origin;
+                const origin = new URL(blockedResource.url).origin;
                 const directive = blockedResource.directive;
                 if (!byDirective[directive]) {
                     byDirective[directive] = { origins: new Set(), count: 0 };
@@ -407,9 +412,17 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
         const uniqueOrigins = new Set(entries.map((e) => e.origin)).size;
 
         // Summarize blocked resources
-        const blockedOrigins = new Set(stateBlocked.map(b => {
-            try { return (new URL(b.url)).origin; } catch { return undefined; }
-        }).filter(Boolean));
+        const blockedOrigins = new Set(
+            stateBlocked
+                .map((b) => {
+                    try {
+                        return new URL(b.url).origin;
+                    } catch {
+                        return undefined;
+                    }
+                })
+                .filter(Boolean),
+        );
         const totalBlocked = stateBlocked.length;
 
         const reportItems: Array<{ key: string; label: string; value: string | number }> = [
@@ -427,7 +440,7 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
                 key: "totalBlockedResources",
                 label: "Total blocked resource events",
                 value: totalBlocked,
-            }
+            },
         ];
 
         const allDirectives = [
@@ -626,10 +639,13 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
 
             // Determine if it's report-only or blocking
             // Support both '[Report Only]' and 'report-only Content Security Policy directive' forms
-            const isReportOnly = /\[Report Only\]/i.test(message)
-                || /report-only Content Security Policy directive/i.test(message)
-                || /the policy is report-only/i.test(message)
-                || /so the violation has been logged but no further action has been taken/i.test(message);
+            const isReportOnly =
+                /\[Report Only\]/i.test(message) ||
+                /report-only Content Security Policy directive/i.test(message) ||
+                /the policy is report-only/i.test(message) ||
+                /so the violation has been logged but no further action has been taken/i.test(
+                    message,
+                );
             const violationType: "blocked" | "report-only" = isReportOnly
                 ? "report-only"
                 : "blocked";
@@ -658,21 +674,21 @@ export class CspInventoryPlugin extends BasePlugin implements IPlugin {
                 directive = "frame-src";
             } else if (resourceType) {
                 const typeMapping: Record<string, string> = {
-                    "script": "script-src",
-                    "stylesheet": "style-src",
-                    "image": "img-src",
-                    "font": "font-src",
-                    "xhr": "connect-src",
-                    "fetch": "connect-src",
-                    "websocket": "connect-src",
-                    "eventsource": "connect-src",
-                    "ping": "connect-src",
-                    "media": "media-src",
-                    "object": "object-src",
-                    "embed": "object-src",
-                    "worker": "worker-src",
-                    "sharedworker": "worker-src",
-                    "manifest": "manifest-src",
+                    script: "script-src",
+                    stylesheet: "style-src",
+                    image: "img-src",
+                    font: "font-src",
+                    xhr: "connect-src",
+                    fetch: "connect-src",
+                    websocket: "connect-src",
+                    eventsource: "connect-src",
+                    ping: "connect-src",
+                    media: "media-src",
+                    object: "object-src",
+                    embed: "object-src",
+                    worker: "worker-src",
+                    sharedworker: "worker-src",
+                    manifest: "manifest-src",
                 };
 
                 if (typeMapping[resourceType]) {

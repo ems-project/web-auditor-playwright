@@ -1,4 +1,4 @@
-import type { Page } from 'playwright';
+import type { Page } from "playwright";
 export function normalizeUrl(u: string): string {
     const url = new URL(u);
     url.hash = "";
@@ -111,36 +111,38 @@ export async function waitForAnimations(
     timeout = 5000,
     idleTime = 300,
 ): Promise<boolean> {
-    return page.evaluate(async ({ timeout, idleTime }) => {
-        const start = performance.now();
-        let idleSince: number | null = null;
+    return page.evaluate(
+        async ({ timeout, idleTime }) => {
+            const start = performance.now();
+            let idleSince: number | null = null;
 
-        while (performance.now() - start < timeout) {
-            const animations = document.getAnimations()
-                .filter(animation =>
-                    (animation.pending ||
-                        animation.playState === 'running') &&
-                    animation.playbackRate !== 0 &&
-                    Number.isFinite(
-                        animation.effect?.getComputedTiming().endTime
-                    )
-                );
+            while (performance.now() - start < timeout) {
+                const animations = document
+                    .getAnimations()
+                    .filter(
+                        (animation) =>
+                            (animation.pending || animation.playState === "running") &&
+                            animation.playbackRate !== 0 &&
+                            Number.isFinite(animation.effect?.getComputedTiming().endTime),
+                    );
 
-            const now = performance.now();
+                const now = performance.now();
 
-            if (animations.length === 0) {
-                idleSince ??= now;
+                if (animations.length === 0) {
+                    idleSince ??= now;
 
-                if (now - idleSince >= idleTime) {
-                    return true;
+                    if (now - idleSince >= idleTime) {
+                        return true;
+                    }
+                } else {
+                    idleSince = null;
                 }
-            } else {
-                idleSince = null;
+
+                await new Promise((resolve) => setTimeout(resolve, 50));
             }
 
-            await new Promise(resolve => setTimeout(resolve, 50));
-        }
-
-        return false;
-    }, { timeout, idleTime });
+            return false;
+        },
+        { timeout, idleTime },
+    );
 }

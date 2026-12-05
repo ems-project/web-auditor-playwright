@@ -243,9 +243,16 @@ export class CrawlerEngine {
                     ctx.frameLoadingInfo = await FrameTracker.analyzeAndWaitForFrames(page);
                 }
                 if (this.opts.animationTimeoutMs > 0) {
-                    const stable = await waitForAnimations(page, this.opts.animationTimeoutMs, this.opts.animationIdleTimeMs);
+                    const stable = await waitForAnimations(
+                        page,
+                        this.opts.animationTimeoutMs,
+                        this.opts.animationIdleTimeMs,
+                    );
                     if (!stable) {
-                        const errorMessage = ErrorUtils.errorMessage("Animation stabilization timeout reached", null);
+                        const errorMessage = ErrorUtils.errorMessage(
+                            "Animation stabilization timeout reached",
+                            null,
+                        );
                         ctx.findings.push({
                             plugin: "engine",
                             category: "content",
