@@ -259,7 +259,7 @@ describe("CspNoncePlugin", () => {
             assert.ok(plugin);
         });
 
-        it("should apply to HTML contexts only", () => {
+        it("should apply to non-download contexts only", () => {
             const plugin = new CspNoncePlugin();
 
             const mockHtmlContext = { download: false, mime: "text/html" } as ResourceContext;
@@ -272,7 +272,8 @@ describe("CspNoncePlugin", () => {
                 download: false,
                 mime: "application/json",
             } as ResourceContext;
-            assert.equal(plugin.applies(mockNonHtmlContext), false);
+            // HTML detection is done in run(), which registers non-HTML pages without findings
+            assert.equal(plugin.applies(mockNonHtmlContext), true);
         });
     });
 

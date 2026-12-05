@@ -55,9 +55,14 @@ describe("CspInventoryPlugin", () => {
 
             assert.equal(report.plugin, "csp-inventory");
             assert.equal(report.label, "CSP Inventory");
-            assert.equal(report.items.length, 1); // Only uniqueExternalOrigins with value 0
-            assert.equal(report.items[0].key, "uniqueExternalOrigins");
-            assert.equal(report.items[0].value, 0);
+            assert.deepEqual(
+                report.items.map((i) => [i.key, i.value]),
+                [
+                    ["uniqueExternalOrigins", 0],
+                    ["uniqueBlockedOrigins", 0],
+                    ["totalBlockedResources", 0],
+                ],
+            );
         });
 
         it("should generate report with inventory data", () => {
@@ -444,7 +449,8 @@ describe("CspInventoryPlugin", () => {
 
             assert.ok(violation);
             assert.equal(violation.url, "https://www.youtube.com/");
-            assert.equal(violation.directive, "default-src");
+            // Frame violations are always mapped to frame-src for CSP recommendations
+            assert.equal(violation.directive, "frame-src");
             assert.equal(violation.resourceType, "frame");
             assert.equal(violation.violationType, "blocked");
             assert.equal(violation.message, message);
