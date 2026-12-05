@@ -333,6 +333,16 @@ Examples:
 
 ### HTML Accessibility
 
+| Code                               | Severity | Description                                                                                                                    |
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ANIMATION_IGNORES_REDUCED_MOTION` | error    | The page still runs animations or transitions although the browser requests `prefers-reduced-motion: reduce` (see note below). |
+| `ANIMATION_TIMEOUT`                | warning  | Finite animations did not settle within `ANIMATION_TIMEOUT_MS`.                                                                |
+
+> **Note on reduced motion:** the crawler's browser context always emulates `prefers-reduced-motion: reduce`.
+> Sites should honor this media query, for accessibility reasons (users with vestibular disorders, WCAG 2.3.3 / 2.2.2)
+> and for the performance of the audit: pages without animations are stable sooner, so the audit does not wait for them to settle.
+> Any animation still running under this setting is reported as an accessibility error.
+
 Lowercase finding codes (e.g. `area-alt` or `scrollable-region-focusable`) correspond to accessibility rules detected by the a11y-axe plugin.
 These codes match Axe’s Rule IDs (as defined by Deque Systems) and indicate specific accessibility issues identified during the audit.
 Each rule represents a known accessibility requirement based on standards such as WCAG.
