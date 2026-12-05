@@ -193,6 +193,7 @@ export type UrlRejectionReason =
 export type FindingCode =
     // Engine
     | "ANIMATION_TIMEOUT"
+    | "ANIMATION_IGNORES_REDUCED_MOTION"
     // Content / SEO / HTML
     | "LANGUAGE_UNDETERMINED"
     | "LANGUAGE_MISMATCHED"
