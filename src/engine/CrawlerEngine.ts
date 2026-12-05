@@ -249,16 +249,12 @@ export class CrawlerEngine {
                         this.opts.animationIdleTimeMs,
                     );
                     if (!stable) {
-                        const errorMessage = ErrorUtils.errorMessage(
-                            "Animation stabilization timeout reached",
-                            null,
-                        );
                         ctx.findings.push({
                             plugin: "engine",
                             category: "content",
                             type: "warning",
                             code: "ANIMATION_TIMEOUT",
-                            message: errorMessage,
+                            message: `Animations did not settle within ${this.opts.animationTimeoutMs} ms`,
                             url: ctx.url,
                         });
                     }
