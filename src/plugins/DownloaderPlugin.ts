@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { BasePlugin } from "../engine/BasePlugin.js";
 import { IPlugin, PluginPhase, ResourceContext } from "../engine/types.js";
 import { ErrorUtils } from "../utils/ErrorUtils.js";
+import { TimeUtils } from "../utils/TimeUtils.js";
 
 type DownloaderPluginOptions = {
     outputDir?: string;
@@ -116,7 +117,7 @@ export class DownloaderPlugin extends BasePlugin implements IPlugin {
         ctx.report.redirected = ctx.url !== finalTargetUrl;
         ctx.report.host = parsed.host;
         ctx.report.base_url = parsed.pathname;
-        ctx.report.timestamp = new Date().toISOString();
+        ctx.report.timestamp = TimeUtils.toLocalIso();
         ctx.report.size = stat.size;
         ctx.report.is_web = false;
         ctx.report.meta_title = null;

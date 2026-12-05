@@ -12,6 +12,7 @@ import { A11yAxePlugin } from "./plugins/A11yAxePlugin.js";
 import { StatsCollectorPlugin } from "./plugins/StatsCollectorPlugin.js";
 import { ConsoleStatusPlugin } from "./plugins/ConsoleStatusPlugin.js";
 import { SaveReportAsJsonPlugin } from "./plugins/SaveReportAsJsonPlugin.js";
+import { UploadResultPlugin } from "./plugins/UploadResultPlugin.js";
 import { SiteDumpPlugin } from "./plugins/SiteDumpPlugin.js";
 import { HtmlProcessorPlugin } from "./plugins/HtmlProcessorPlugin.js";
 import { CspInventoryPlugin } from "./plugins/CspInventoryPlugin.js";
@@ -170,6 +171,24 @@ function nonNegativeInt(value: string | undefined, fallback: number): number {
     return value !== undefined && value.trim() !== "" && Number.isFinite(n) && n >= 0
         ? Math.floor(n)
         : fallback;
+}
+
+function buildUploadResultPlugin(): UploadResultPlugin | undefined {
+    const endpoint = process.env.UPLOAD_RESULT_ENDPOINT?.trim();
+    if (!endpoint) {
+        return undefined;
+    }
+    const retries = Number(process.env.UPLOAD_RESULT_RETRIES ?? 1);
+    const timeoutMs = Number(process.env.UPLOAD_RESULT_TIMEOUT_MS ?? 10000);
+    return new UploadResultPlugin({
+        endpoint,
+        headers: TextUtils.parseHttpHeadersJson(
+            process.env.UPLOAD_RESULT_HEADERS,
+            "UPLOAD_RESULT_HEADERS",
+        ),
+        retries: Number.isFinite(retries) && retries >= 0 ? Math.floor(retries) : 1,
+        timeoutMs: Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 10000,
+    });
 }
 
 async function main() {
@@ -401,6 +420,10 @@ async function main() {
 
     if (dumpDir) {
         registry.register(new SiteDumpPlugin({ outputDir: dumpDir }));
+    }
+    const uploadResultPlugin = buildUploadResultPlugin();
+    if (uploadResultPlugin) {
+        registry.register(uploadResultPlugin);
     }
     if (process.env.DOWNLOAD_ENABLE_TEXTRACT_FALLBACK ?? "true") {
         registry.register(

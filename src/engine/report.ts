@@ -1,4 +1,5 @@
 import type { ResourceContext, ResourceReport } from "./types.js";
+import { TimeUtils } from "../utils/TimeUtils.js";
 
 export function createInitialReport(
     ctx: Pick<ResourceContext, "url" | "status" | "mime">,
@@ -8,7 +9,7 @@ export function createInitialReport(
         redirected: false,
         host: null,
         base_url: null,
-        timestamp: new Date().toISOString(),
+        timestamp: TimeUtils.toLocalIso(),
         is_web: false,
         status_code: ctx.status ?? null,
         message: null,

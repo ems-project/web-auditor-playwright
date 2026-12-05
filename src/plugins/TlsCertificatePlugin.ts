@@ -2,6 +2,7 @@ import tls from "node:tls";
 import { BasePlugin } from "../engine/BasePlugin.js";
 import { EngineState, IPlugin, PluginPhase, Report, ResourceContext } from "../engine/types.js";
 import { TextUtils } from "../utils/TextUtils.js";
+import { TimeUtils } from "../utils/TimeUtils.js";
 
 type TlsCertificatePluginOptions = {
     auditOnlyStartUrl?: boolean;
@@ -537,7 +538,7 @@ export class TlsCertificatePlugin extends BasePlugin implements IPlugin {
         }
 
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? null : date.toISOString();
+        return Number.isNaN(date.getTime()) ? null : TimeUtils.toLocalIso(date);
     }
 
     private toPlainRecord(value: unknown): Record<string, unknown> | null {

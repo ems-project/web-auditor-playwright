@@ -1,4 +1,16 @@
 export class TimeUtils {
+    /** ISO 8601 in the local timezone without milliseconds, e.g. 2026-12-05T21:16:33+01:00 */
+    static toLocalIso(date: Date = new Date()): string {
+        const pad = (n: number) => String(Math.abs(n)).padStart(2, "0");
+        const offset = -date.getTimezoneOffset();
+        const sign = offset >= 0 ? "+" : "-";
+        return (
+            `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+            `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+            `${sign}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`
+        );
+    }
+
     static durationMs(startedAt: Date | string, endedAt: Date | string): number {
         const start = startedAt instanceof Date ? startedAt : new Date(startedAt);
         const end = endedAt instanceof Date ? endedAt : new Date(endedAt);
