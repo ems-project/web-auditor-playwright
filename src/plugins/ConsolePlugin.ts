@@ -1,4 +1,4 @@
-import type { ConsoleMessage } from "playwright";
+import type { ConsoleMessage, Page } from "playwright";
 
 import { BasePlugin } from "../engine/BasePlugin.js";
 import { IPlugin, PluginPhase, ResourceContext } from "../engine/types.js";
@@ -52,6 +52,8 @@ export class ConsolePlugin extends BasePlugin implements IPlugin {
     private readonly includeWarnings: boolean;
     private readonly ignoredTextPatterns: RegExp[];
     private readonly ignoredTypes: Set<string>;
+    // Messages are buffered per page and only merged into the audit state for HTML resources.
+    private readonly pageMessages = new WeakMap<Page, ConsoleMessageEntry[]>();
 
     constructor(options: ConsolePluginOptions = {}) {
         super();
@@ -81,8 +83,16 @@ export class ConsolePlugin extends BasePlugin implements IPlugin {
 
         if (phase === "beforeFinally") {
             this.detachListener(ctx, state);
+            if (this.isHtml(ctx)) {
+                state.messages.push(...(this.pageMessages.get(ctx.page) ?? []));
+            }
+            this.pageMessages.delete(ctx.page);
             this.reportConsoleFindings(ctx, state);
         }
+    }
+
+    private isHtml(ctx: ResourceContext): boolean {
+        return ctx.report.is_web === true || Boolean(ctx.mime?.includes("text/html"));
     }
 
     private attachListener(ctx: ResourceContext, state: ConsoleState): void {
@@ -100,8 +110,10 @@ export class ConsolePlugin extends BasePlugin implements IPlugin {
                 return;
             }
 
-            state.messages.push(entry);
+            this.pageMessages.get(ctx.page)?.push(entry);
         };
+
+        this.pageMessages.set(ctx.page, []);
 
         ctx.page.on("console", listener);
 
@@ -120,7 +132,7 @@ export class ConsolePlugin extends BasePlugin implements IPlugin {
     }
 
     private reportConsoleFindings(ctx: ResourceContext, state: ConsoleState): void {
-        if (!ctx.report.is_web) {
+        if (!this.isHtml(ctx)) {
             return;
         }
 

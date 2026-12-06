@@ -1,4 +1,4 @@
-import type { ResourceContext, ResourceReport } from "./types.js";
+import type { Finding, ResourceContext, ResourceReport } from "./types.js";
 
 export type ReportFinding = {
     type: string;
@@ -13,6 +13,41 @@ export type ExportedReport = ResourceReport & {
     warnings: ReportFinding[];
 };
 
+const CONSOLE_FINDINGS: Record<string, { key: "errors" | "warnings"; label: string }> = {
+    CONSOLE_ERRORS_DETECTED: { key: "errors", label: "error" },
+    CONSOLE_WARNINGS_DETECTED: { key: "warnings", label: "warning" },
+};
+
+const withoutFragment = (url: string): string => url.split("#")[0];
+
+/**
+ * Console findings are consolidated over the whole audit. Keep only the messages whose
+ * `location.url` is the finding's own URL, and drop the finding when none remain.
+ */
+export function restrictToOwnLocation<
+    T extends { code: string; message: string; url?: string; data?: unknown },
+>(finding: T): T | null {
+    const spec = CONSOLE_FINDINGS[finding.code];
+    const data = finding.data as Record<string, unknown> | undefined;
+    const entries = data?.[spec?.key ?? ""];
+    if (!spec || !Array.isArray(entries) || !finding.url) {
+        return finding;
+    }
+    const pageUrl = withoutFragment(finding.url);
+    const own = entries.filter((entry) => {
+        const location = (entry as { location?: { url?: unknown } } | null)?.location;
+        return typeof location?.url === "string" && withoutFragment(location.url) === pageUrl;
+    });
+    if (own.length === 0) {
+        return null;
+    }
+    return {
+        ...finding,
+        message: `Detected ${own.length} unique console ${spec.label}(s) on this page.`,
+        data: { ...data, [spec.key]: own },
+    };
+}
+
 /** Report enriched with the errors and warnings found for the resource; `data` is JSON-encoded. */
 export function buildExportedReport(
     ctx: Pick<ResourceContext, "report" | "findings">,
@@ -20,6 +55,8 @@ export function buildExportedReport(
     const collect = (type: "error" | "warning"): ReportFinding[] =>
         ctx.findings
             .filter((finding) => finding.type === type)
+            .map(restrictToOwnLocation)
+            .filter((finding): finding is Finding => finding !== null)
             .map((finding) => ({
                 type: finding.type,
                 category: finding.category,
