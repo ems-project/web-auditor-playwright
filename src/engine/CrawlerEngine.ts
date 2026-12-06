@@ -451,7 +451,7 @@ export class CrawlerEngine {
 
         const inserted = this.store.enqueueUrl({
             runId,
-            url: request.url,
+            url: normalizedUrl,
             normalizedUrl,
             depth,
             sourceUrl: request.source ?? null,
