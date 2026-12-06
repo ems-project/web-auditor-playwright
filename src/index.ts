@@ -40,6 +40,7 @@ import { PdfAccessibilityPlugin } from "./plugins/PdfAccessibilityPlugin.js";
 import { PerformanceMetricsPlugin } from "./plugins/PerformanceMetricsPlugin.js";
 import { TlsCertificatePlugin } from "./plugins/TlsCertificatePlugin.js";
 import { IpSupportPlugin } from "./plugins/IpSupportPlugin.js";
+import { restrictToOwnLocation } from "./engine/report.js";
 import { TextUtils } from "./utils/TextUtils.js";
 import { fetchPublicIpAddresses } from "./utils/PublicIpResolver.js";
 import { XlsxExporter } from "./reporting/XlsxExporter.js";
@@ -512,7 +513,9 @@ async function main() {
     const runId = Number(state.any["runId"]);
     const issues = auditStore
         .getFindings(runId, reportMaxIssues)
-        .filter((finding) => !findingCodesBlocklist.includes(finding.code));
+        .filter((finding) => !findingCodesBlocklist.includes(finding.code))
+        .map(restrictToOwnLocation)
+        .filter((finding): finding is NonNullable<typeof finding> => finding !== null);
     const inventory = auditStore.getInventory(runId);
     const run = auditStore.getRun(runId);
 
