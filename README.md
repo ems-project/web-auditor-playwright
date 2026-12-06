@@ -160,7 +160,7 @@ npm start
 ```
 
 | Variable                                    | Default                                                          | Description                                                                                                                                                                                                                                                                                                                                                      |
-|---------------------------------------------|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `START_URL`                                 | `https://example.org`                                            | The initial URL where the crawler starts. All discovered pages will be crawled starting from this entry point.                                                                                                                                                                                                                                                   |
 | `WEBSITE_ID`                                | `my_website`                                                     | Used to saved the report in the `REPORT_OUTPUT_DIR` directory.                                                                                                                                                                                                                                                                                                   |
 | `RESUME_RUN_ID`                             | empty                                                            | If defined, resumes a previous crawl run stored in the current `REPORT_OUTPUT_DIR/WEBSITE_ID/audit.db`.<br/> It restores the persisted plugin state saved during a graceful stop, continues with queued URLs, and can also be used to regenerate `report.json`, `report.xlsx` and `sitemap.xml` from an older crawl.                                             |
@@ -189,6 +189,13 @@ npm start
 | `UPLOAD_RESULT_HEADERS`                     | empty                                                            | JSON object of HTTP headers sent with each upload (e.g. `{"Authorization":"Bearer ..."}`). `Content-Type: application/json` is set by default.                                                                                                                                                                                                                   |
 | `UPLOAD_RESULT_RETRIES`                     | `1`                                                              | Number of retries after a failed upload (network error, timeout, HTTP 5xx, 408 or 429). Other HTTP errors are not retried. A final failure emits an `UPLOAD_RESULT_FAILED` warning.                                                                                                                                                                              |
 | `UPLOAD_RESULT_TIMEOUT_MS`                  | `10000`                                                          | Timeout of each upload attempt, in milliseconds.                                                                                                                                                                                                                                                                                                                 |
+| `SMTP_HOST`                                 | empty                                                            | SMTP server. With `EMAIL_RECIPIENTS`, enables an email sent at the end of an audit that ran to completion (not stopped), with the audit summary and `simplified-audit.{locale}.html`, `report.xlsx` and `sitemap.xml` attached. Send failures are logged and do not fail the audit.                                                                              |
+| `SMTP_PORT`                                 | `587` (`465` if `SMTP_SECURE=true`)                              | SMTP server port.                                                                                                                                                                                                                                                                                                                                                |
+| `SMTP_SECURE`                               | `false`                                                          | Use TLS from the start of the connection (typically port 465).                                                                                                                                                                                                                                                                                                   |
+| `SMTP_USER`                                 | empty                                                            | SMTP authentication user (no authentication when empty).                                                                                                                                                                                                                                                                                                         |
+| `SMTP_PASSWORD`                             | empty                                                            | SMTP authentication password.                                                                                                                                                                                                                                                                                                                                    |
+| `EMAIL_FROM`                                | `SMTP_USER` or `web-auditor@localhost`                           | Sender address.                                                                                                                                                                                                                                                                                                                                                  |
+| `EMAIL_RECIPIENTS`                          | empty                                                            | Recipient addresses, separated by commas, semicolons or spaces.                                                                                                                                                                                                                                                                                                  |
 | `CHECK_EXTERNAL_LINKS`                      | `false`                                                          | If enabled, dead link detection will also test external links. Otherwise only internal links are checked.                                                                                                                                                                                                                                                        |
 | `LH_EVERY_N`                                | `10`                                                             | Run a Lighthouse audit every N HTML pages visited.                                                                                                                                                                                                                                                                                                               |
 | `REPORT_OUTPUT_DIR`                         | `./reports` (`/opt/reports` in the docker image)                 | Path to the directory used to store URL reports (one JSON file per URL).                                                                                                                                                                                                                                                                                         |
@@ -258,7 +265,7 @@ These parameters are the most important for controlling crawler performance:
 Typical values:
 
 | Value | Use Case                                             |
-|-------|------------------------------------------------------|
+| ----- | ---------------------------------------------------- |
 | `1`   | Debugging                                            |
 | `2-3` | Safe crawling                                        |
 | `5`   | Faster crawl                                         |
@@ -271,7 +278,7 @@ Typical values:
 Examples:
 
 | Value  | Behavior          |
-|--------|-------------------|
+| ------ | ----------------- |
 | `0`    | No rate limiting  |
 | `200`  | Fast crawl        |
 | `500`  | Balanced          |
@@ -282,7 +289,7 @@ Examples:
 ### Content / SEO / HTML
 
 | Plugin             | Code                       | Description                                                       | Profiles           | Recommended Actions                          |
-|--------------------|----------------------------|-------------------------------------------------------------------|--------------------|----------------------------------------------|
+| ------------------ | -------------------------- | ----------------------------------------------------------------- | ------------------ | -------------------------------------------- |
 | language-detection | LANGUAGE_UNDETERMINED      | Language not detected                                             | Copywriter         | Define lang                                  |
 | language-detection | LANGUAGE_DETECTION_SKIPPED | Detection skipped                                                 | Integrator         | Adjust config                                |
 | language-detection | LANGUAGE_MISMATCHED        | Detected language does not match the resource's defined language. | Copywriter         | Adjust content                               |
@@ -313,7 +320,7 @@ Examples:
 ### URL / Crawl
 
 | Plugin              | Code                      | Description           | Profiles       | Recommended Actions |
-|---------------------|---------------------------|-----------------------|----------------|---------------------|
+| ------------------- | ------------------------- | --------------------- | -------------- | ------------------- |
 | html-processor      | MISSING_URL               | URL missing           | Integrator     | Fix                 |
 | html-processor      | EMPTY_URL                 | Empty URL             | Integrator     | Fix                 |
 | html-processor      | NOT_PARSABLE_URL          | Invalid URL           | Integrator     | Fix                 |
@@ -323,7 +330,7 @@ Examples:
 ### Robots.txt
 
 | Plugin     | Code                           | Description                   | Profiles        | Recommended Actions   |
-|------------|--------------------------------|-------------------------------|-----------------|-----------------------|
+| ---------- | ------------------------------ | ----------------------------- | --------------- | --------------------- |
 | robots-txt | ROBOTS_TXT_USER_AGENT_MISSING  | Missing `User-agent: *` group | SEO, Integrator | Add wildcard group    |
 | robots-txt | ROBOTS_TXT_SITEMAP_MISSING     | Missing sitemap declaration   | SEO, Integrator | Add Sitemap           |
 | robots-txt | ROBOTS_TXT_CRAWL_DELAY_MISSING | Missing crawl delay           | Infra, SEO      | Add Crawl-delay       |
@@ -336,7 +343,7 @@ Examples:
 ### Sitemap
 
 | Plugin  | Code                              | Description                      | Profiles        | Recommended Actions            |
-|---------|-----------------------------------|----------------------------------|-----------------|--------------------------------|
+| ------- | --------------------------------- | -------------------------------- | --------------- | ------------------------------ |
 | sitemap | SITEMAP_INVALID_XML               | Invalid sitemap XML              | Integrator      | Fix sitemap serialization      |
 | sitemap | SITEMAP_INVALID_ROOT              | Invalid sitemap root element     | Integrator, SEO | Use `urlset` or `sitemapindex` |
 | sitemap | SITEMAP_INVALID_URL               | Invalid sitemap `loc`            | Integrator, SEO | Fix invalid or missing URLs    |
@@ -346,7 +353,7 @@ Examples:
 ### HTML Accessibility
 
 | Code                               | Severity | Description                                                                                                                    |
-|------------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ANIMATION_IGNORES_REDUCED_MOTION` | error    | The page still runs animations or transitions although the browser requests `prefers-reduced-motion: reduce` (see note below). |
 | `ANIMATION_TIMEOUT`                | warning  | Finite animations did not settle within `ANIMATION_TIMEOUT_MS`.                                                                |
 
@@ -367,7 +374,7 @@ the [official Axe documentation website](https://dequeuniversity.com/rules/axe/4
 ### Content extraction
 
 | Plugin                                        | Code                                  | Description                         | Profiles               | Recommended Actions         |
-|-----------------------------------------------|---------------------------------------|-------------------------------------|------------------------|-----------------------------|
+| --------------------------------------------- | ------------------------------------- | ----------------------------------- | ---------------------- | --------------------------- |
 | pdf-extractor, docx-extractor, text-extractor | TEXT_EXTRACTION_FAILED                | Text extraction failed              | Integrator             | Check parser / dependencies |
 | text-extractor                                | TEXT_EXTRACTION_SKIPPED_TOO_LARGE     | Extraction skipped due to size      | Infra                  | Same as above               |
 | pdf-extractor                                 | PDF_EXTRACTION_FAILED                 | Extraction failed                   | Integrator             | Check PDF                   |
@@ -382,7 +389,7 @@ the [official Axe documentation website](https://dequeuniversity.com/rules/axe/4
 ### PDF Accessibility
 
 | Plugin            | Code                                  | Description       | Profiles   | Recommended Actions |
-|-------------------|---------------------------------------|-------------------|------------|---------------------|
+| ----------------- | ------------------------------------- | ----------------- | ---------- | ------------------- |
 | pdf-accessibility | PDF_ACCESSIBILITY_AUDIT_FAILED        | Audit failed      | Integrator | Debug               |
 | pdf-accessibility | PDF_ACCESSIBILITY_NOT_TAGGED          | Not tagged        | Integrator | Add tags            |
 | pdf-accessibility | PDF_ACCESSIBILITY_LINKS_NOT_DETECTED  | Links missing     | Integrator | Add links           |
@@ -395,7 +402,7 @@ the [official Axe documentation website](https://dequeuniversity.com/rules/axe/4
 ### Download / Files
 
 | Plugin           | Code                           | Description       | Profiles   | Recommended Actions |
-|------------------|--------------------------------|-------------------|------------|---------------------|
+| ---------------- | ------------------------------ | ----------------- | ---------- | ------------------- |
 | downloader       | MIME_UNKNOWN                   | Unknown MIME type | Integrator | Fix headers         |
 | downloader       | DOWNLOAD_FAILED                | Download failed   | Integrator | Fix URL/server      |
 | clean-downloaded | DOWNLOADED_FILE_CLEANUP_FAILED | Cleanup failed    | Infra      | Fix FS rights       |
@@ -407,20 +414,20 @@ of `{ type, category, code, message, data }` objects, where `data` is a JSON-enc
 no data).
 
 | Code                   | Severity | Description                                                          |
-|------------------------|----------|----------------------------------------------------------------------|
+| ---------------------- | -------- | -------------------------------------------------------------------- |
 | `UPLOAD_RESULT_FAILED` | warning  | The audit result could not be uploaded after all configured retries. |
 
 ### Console
 
 | Plugin  | Code                      | Description      | Profiles   | Recommended Actions |
-|---------|---------------------------|------------------|------------|---------------------|
+| ------- | ------------------------- | ---------------- | ---------- | ------------------- |
 | console | CONSOLE_WARNINGS_DETECTED | Console warnings | Integrator | Fix warnings        |
 | console | CONSOLE_ERRORS_DETECTED   | Console errors   | Integrator | Fix errors          |
 
 ### Security Headers
 
 | Plugin           | Code                                | Description                          | Profiles   | Recommended Actions |
-|------------------|-------------------------------------|--------------------------------------|------------|---------------------|
+| ---------------- | ----------------------------------- | ------------------------------------ | ---------- | ------------------- |
 | security-headers | SECURITY_HEADERS_SCORE              | Global score                         | Infra      | Improve headers     |
 | security-headers | COOKIE_SAMESITE_NONE_WITHOUT_SECURE | SameSite=None without Secure         | Integrator | Add Secure flag     |
 | security-headers | COOKIE_INVALID_SAMESITE             | Invalid SameSite value               | Integrator | Fix attribute       |
@@ -451,7 +458,7 @@ no data).
 ### TLS/Certificate
 
 | Plugin          | Code                            | Description                                  | Profiles         | Recommended Actions                               |
-|-----------------|---------------------------------|----------------------------------------------|------------------|---------------------------------------------------|
+| --------------- | ------------------------------- | -------------------------------------------- | ---------------- | ------------------------------------------------- |
 | tls-certificate | TLS_CERTIFICATE_SHORT_CHAIN     | Certificate chain is incomplete or too short | Infra, Webmaster | Fix certificate chain, include intermediate certs |
 | tls-certificate | TLS_CERTIFICATE_WEAK_CIPHER     | Weak cipher suites detected                  | Infra            | Disable weak ciphers, enforce modern TLS          |
 | tls-certificate | TLS_CERTIFICATE_OLD_TLS_VERSION | Deprecated TLS version used                  | Infra            | Enforce TLS 1.2+ or 1.3                           |
@@ -470,7 +477,7 @@ no data).
 ### Network / IP
 
 | Plugin     | Code                   | Description        | Profiles  | Recommended Actions |
-|------------|------------------------|--------------------|-----------|---------------------|
+| ---------- | ---------------------- | ------------------ | --------- | ------------------- |
 | ip-support | IPV6_UNREACHABLE       | IPv6 not reachable | Infra     | Fix network         |
 | ip-support | IPV4_UNREACHABLE       | IPv4 not reachable | Infra     | Fix network         |
 | ip-support | IPV6_MISSING           | No IPv6 support    | Infra     | Add IPv6            |
@@ -482,7 +489,7 @@ no data).
 ### Performances
 
 | Plugin              | Code                      | Description         | Profiles   | Recommended Actions    |
-|---------------------|---------------------------|---------------------|------------|------------------------|
+| ------------------- | ------------------------- | ------------------- | ---------- | ---------------------- |
 | performance-metrics | LARGE_RESOURCES_DETECTED  | Large assets        | Integrator | Optimize images/assets |
 | performance-metrics | SLOW_RESOURCES_DETECTED   | Slow resources      | Integrator | Optimize loading       |
 | performance-metrics | FAILED_RESOURCES_DETECTED | Failed requests     | Integrator | Fix broken resources   |

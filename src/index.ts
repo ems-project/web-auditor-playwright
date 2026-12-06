@@ -7,6 +7,7 @@ import { GracefulStopController } from "./engine/GracefulStopController.js";
 import { printPluginSummaryTable, printReports } from "./engine/outputPrinters.js";
 
 import { TimeUtils } from "./utils/TimeUtils.js";
+import { parseEmailConfig, sendAuditEmail } from "./utils/EmailNotifier.js";
 
 import { A11yAxePlugin } from "./plugins/A11yAxePlugin.js";
 import { StatsCollectorPlugin } from "./plugins/StatsCollectorPlugin.js";
@@ -670,6 +671,37 @@ async function main() {
         plugins: pluginSummaries,
         locales: simplifiedAuditLocales,
     });
+
+    const emailConfig = parseEmailConfig(process.env);
+    const completedFully = !engine.isStopRequested() && (run?.status ?? "finished") === "finished";
+    if (emailConfig && completedFully) {
+        const outputDir = path.join(reportOutputDir, websiteId);
+        try {
+            await sendAuditEmail(
+                emailConfig,
+                {
+                    origin: state.origin,
+                    startedAt: state.startedAt,
+                    endedAt,
+                    durationLabel: TimeUtils.formatHuman(durationMs),
+                    urlsSeen: state.seen.size,
+                    findings: issues.length,
+                    warnings: pluginSummaries.reduce((sum, plugin) => sum + plugin.warnings, 0),
+                    errors: pluginSummaries.reduce((sum, plugin) => sum + plugin.errors, 0),
+                },
+                [
+                    ...simplifiedAuditLocales.map((locale) =>
+                        path.join(outputDir, `simplified-audit.${locale}.html`),
+                    ),
+                    path.join(outputDir, "report.xlsx"),
+                    path.join(outputDir, "sitemap.xml"),
+                ],
+            );
+            console.log(`Audit email sent to ${emailConfig.recipients.join(", ")}`);
+        } catch (error) {
+            console.error("Failed to send audit email:", error);
+        }
+    }
 
     const artifactItems = [
         {
