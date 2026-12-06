@@ -685,6 +685,7 @@ async function main() {
                     endedAt,
                     durationLabel: TimeUtils.formatHuman(durationMs),
                     urlsSeen: state.seen.size,
+                    plugins: pluginSummaries,
                     findings: issues.length,
                     warnings: pluginSummaries.reduce((sum, plugin) => sum + plugin.warnings, 0),
                     errors: pluginSummaries.reduce((sum, plugin) => sum + plugin.errors, 0),

@@ -29,7 +29,7 @@ test("parseEmailConfig uses 465 when secure", () => {
 });
 
 test("buildEmailContent mentions origin and counts", () => {
-    const { subject, text } = buildEmailContent({
+    const { subject, text, html } = buildEmailContent({
         origin: "https://example.com",
         startedAt: new Date("2026-01-01T00:00:00Z"),
         endedAt: new Date("2026-01-01T00:01:00Z"),
@@ -38,7 +38,10 @@ test("buildEmailContent mentions origin and counts", () => {
         warnings: 2,
         errors: 1,
         urlsSeen: 10,
+        plugins: [{ plugin: "seo<x>", treatedUrls: 4, infos: 1, warnings: 2, errors: 3 }],
     });
     assert.match(subject, /example\.com/);
     assert.match(text, /Findings: 3/);
+    assert.match(text, /\| seo<x> +\| 4 +\| 1 +\| 2 +\| 3 +\|/);
+    assert.match(html, /<td[^>]*>seo&lt;x&gt;<\/td>/);
 });

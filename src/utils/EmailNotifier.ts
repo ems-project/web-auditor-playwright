@@ -1,6 +1,8 @@
 import path from "node:path";
 import nodemailer from "nodemailer";
 
+import type { PluginSummary } from "../engine/types.js";
+
 export type EmailConfig = {
     host: string;
     port: number;
@@ -20,6 +22,7 @@ export type EmailSummary = {
     warnings: number;
     errors: number;
     urlsSeen: number;
+    plugins: PluginSummary[];
 };
 
 export function parseEmailConfig(env: NodeJS.ProcessEnv): EmailConfig | null {
@@ -45,8 +48,70 @@ export function parseEmailConfig(env: NodeJS.ProcessEnv): EmailConfig | null {
     };
 }
 
-export function buildEmailContent(summary: EmailSummary): { subject: string; text: string } {
+const PLUGIN_TABLE_HEADERS = ["Plugin", "Treated", "Info", "Warnings", "Errors"];
+
+function pluginRows(plugins: PluginSummary[]): (string | number)[][] {
+    return plugins.map((p) => [p.plugin, p.treatedUrls, p.infos, p.warnings, p.errors]);
+}
+
+function escapeHtml(value: string | number): string {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+export function buildPluginTableText(plugins: PluginSummary[]): string {
+    const rows = pluginRows(plugins);
+    const widths = PLUGIN_TABLE_HEADERS.map((header, i) =>
+        Math.max(header.length, ...rows.map((row) => String(row[i]).length)),
+    );
+    const line = (row: (string | number)[]) =>
+        "| " + row.map((cell, i) => String(cell).padEnd(widths[i])).join(" | ") + " |";
+    const separator = "+-" + widths.map((w) => "-".repeat(w)).join("-+-") + "-+";
+    return [separator, line(PLUGIN_TABLE_HEADERS), separator, ...rows.map(line), separator].join(
+        "\n",
+    );
+}
+
+export function buildPluginTableHtml(plugins: PluginSummary[]): string {
+    const cell = (tag: string, value: string | number, index: number) =>
+        `<${tag} style="border:1px solid #ccc;padding:4px 8px;text-align:${index === 0 ? "left" : "right"}">${escapeHtml(value)}</${tag}>`;
+    const row = (tag: string, values: (string | number)[]) =>
+        `<tr>${values.map((value, i) => cell(tag, value, i)).join("")}</tr>`;
+    return `<table style="border-collapse:collapse">${row("th", PLUGIN_TABLE_HEADERS)}${pluginRows(
+        plugins,
+    )
+        .map((values) => row("td", values))
+        .join("")}</table>`;
+}
+
+export function buildEmailContent(summary: EmailSummary): {
+    subject: string;
+    text: string;
+    html: string;
+} {
+    const stats: [string, string | number][] = [
+        ["Started", summary.startedAt.toISOString()],
+        ["Ended", summary.endedAt.toISOString()],
+        ["Duration", summary.durationLabel],
+        ["URLs seen", summary.urlsSeen],
+        ["Findings", summary.findings],
+        ["Warnings", summary.warnings],
+        ["Errors", summary.errors],
+    ];
+    const html = [
+        `<p>Audit of ${escapeHtml(summary.origin)} completed.</p>`,
+        `<ul>${stats.map(([k, v]) => `<li>${k}: ${escapeHtml(v)}</li>`).join("")}</ul>`,
+        "<h3>Plugin summary</h3>",
+        summary.plugins.length > 0
+            ? buildPluginTableHtml(summary.plugins)
+            : "<p>No plugin summaries.</p>",
+        "<p>Generated files are attached.</p>",
+    ].join("\n");
     return {
+        html,
         subject: `Web Auditor: audit summary for ${summary.origin}`,
         text: [
             `Audit of ${summary.origin} completed.`,
@@ -58,6 +123,11 @@ export function buildEmailContent(summary: EmailSummary): { subject: string; tex
             `Findings: ${summary.findings}`,
             `Warnings: ${summary.warnings}`,
             `Errors: ${summary.errors}`,
+            "",
+            "Plugin summary",
+            summary.plugins.length > 0
+                ? buildPluginTableText(summary.plugins)
+                : "No plugin summaries.",
             "",
             "Generated files are attached.",
         ].join("\n"),
@@ -77,12 +147,13 @@ export async function sendAuditEmail(
         connectionTimeout: 15000,
         socketTimeout: 60000,
     });
-    const { subject, text } = buildEmailContent(summary);
+    const { subject, text, html } = buildEmailContent(summary);
     await transport.sendMail({
         from: config.from,
         to: config.recipients,
         subject,
         text,
+        html,
         attachments: attachmentPaths.map((filePath) => ({
             filename: path.basename(filePath),
             path: filePath,
