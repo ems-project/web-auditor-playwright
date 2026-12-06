@@ -121,6 +121,10 @@ docker run --rm \
   elasticms/web-auditor
 ```
 
+## Testing the audit email locally
+
+`docker-compose.yml` starts [Mailpit](https://github.com/axllent/mailpit), a fake SMTP server. Run `docker compose up -d`, then audit with `SMTP_HOST=localhost SMTP_PORT=1025 EMAIL_RECIPIENTS=test@example.com`. Received emails are visible at http://localhost:8025.
+
 ## Environment Variables
 
 The crawler can be configured using environment variables.  
