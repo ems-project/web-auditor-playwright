@@ -42,6 +42,8 @@ test("buildEmailContent mentions origin and counts", () => {
     });
     assert.match(subject, /example\.com/);
     assert.match(text, /Findings: 3/);
+    assert.match(text, /do not archive it/);
+    assert.match(html, /do not archive it/);
     assert.match(text, /\| seo<x> +\| 4 +\| 1 +\| 2 +\| 3 +\|/);
     assert.match(html, /<td[^>]*>seo&lt;x&gt;<\/td>/);
 });

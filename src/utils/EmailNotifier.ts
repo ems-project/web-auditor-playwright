@@ -48,6 +48,9 @@ export function parseEmailConfig(env: NodeJS.ProcessEnv): EmailConfig | null {
     };
 }
 
+const DELETE_NOTICE =
+    "Please delete this email once you have read it and do not archive it: storing it needlessly has an environmental cost.";
+
 const PLUGIN_TABLE_HEADERS = ["Plugin", "Treated", "Info", "Warnings", "Errors"];
 
 function pluginRows(plugins: PluginSummary[]): (string | number)[][] {
@@ -109,6 +112,7 @@ export function buildEmailContent(summary: EmailSummary): {
             ? buildPluginTableHtml(summary.plugins)
             : "<p>No plugin summaries.</p>",
         "<p>Generated files are attached.</p>",
+        `<p><em>${escapeHtml(DELETE_NOTICE)}</em></p>`,
     ].join("\n");
     return {
         html,
@@ -130,6 +134,8 @@ export function buildEmailContent(summary: EmailSummary): {
                 : "No plugin summaries.",
             "",
             "Generated files are attached.",
+            "",
+            DELETE_NOTICE,
         ].join("\n"),
     };
 }
