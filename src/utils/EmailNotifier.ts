@@ -105,7 +105,7 @@ export function buildEmailContent(summary: EmailSummary): {
         ["Errors", summary.errors],
     ];
     const html = [
-        `<p>Audit of ${escapeHtml(summary.origin)} completed.</p>`,
+        `<p>Audit of <a href="${escapeHtml(summary.origin)}">${escapeHtml(summary.origin)}</a> completed.</p>`,
         `<ul>${stats.map(([k, v]) => `<li>${k}: ${escapeHtml(v)}</li>`).join("")}</ul>`,
         "<h3>Plugin summary</h3>",
         summary.plugins.length > 0
