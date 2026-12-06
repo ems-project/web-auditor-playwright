@@ -42,7 +42,7 @@
         "uuid": "^11.1.1"
     },
     "allowScripts": {
-        "better-sqlite3@12.8.0": true,
-        "esbuild@0.28.2": true
+        "esbuild@0.28.2": true,
+        "better-sqlite3": true
     }
 }
