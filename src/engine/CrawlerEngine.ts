@@ -223,7 +223,7 @@ export class CrawlerEngine {
                     deferredUrls.push({ id: item.id, url: item.url });
                     deferred = true;
                     console.error(
-                        `[rate-limit] HTTP 429 on ${item.url}: rate limit increased from ${previous} ms to ${this.rateLimiter.currentIntervalMs} ms; retry ${attempts + 1}/${RATE_LIMIT_MAX_RETRIES} scheduled later.`,
+                        `\n[rate-limit] HTTP 429 on ${item.url}: rate limit increased from ${previous} ms to ${this.rateLimiter.currentIntervalMs} ms; retry ${attempts + 1}/${RATE_LIMIT_MAX_RETRIES} scheduled later.\n`,
                     );
                     return true;
                 }
