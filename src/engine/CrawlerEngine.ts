@@ -23,9 +23,18 @@ import {
     normalizeHost,
     normalizeUrl,
     parseMime,
+    parseRetryAfterMs,
+    sleep,
     waitForAnimations,
 } from "./utils.js";
 import { TimeUtils } from "../utils/TimeUtils.js";
+
+const RATE_LIMIT_BACKOFF_FACTOR = 2;
+const RATE_LIMIT_MAX_INTERVAL_MS = 30000;
+const RATE_LIMIT_MIN_INTERVAL_MS = 500;
+const RATE_LIMIT_MAX_RETRIES = 3;
+const RATE_LIMIT_DEFAULT_COOLDOWN_MS = 5000;
+const RATE_LIMIT_MAX_COOLDOWN_MS = 120000;
 
 type UrlDecision = { allowed: true } | { allowed: false; reason: UrlRejectionReason };
 
@@ -35,6 +44,7 @@ export class CrawlerEngine {
     private currentState?: EngineState;
     private readonly store: AuditStore;
     private currentRunId?: number;
+    private readonly rateLimitRetries = new Map<number, number>();
 
     constructor(
         private opts: CrawlOptions,
@@ -123,8 +133,13 @@ export class CrawlerEngine {
             reducedMotion: "reduce",
         });
 
-        const processOne = async (item: NextUrlCandidate) => {
+        const deferredUrls: { id: number; url: string }[] = [];
+        let deferredReadyAt = 0;
+
+        // Returns true when the URL was deferred after a 429 and must be retried later.
+        const processOne = async (item: NextUrlCandidate): Promise<boolean> => {
             state.activeWorkers += 1;
+            let deferred = false;
 
             const page = await context.newPage();
             page.setDefaultNavigationTimeout(this.opts.navTimeoutMs);
@@ -189,6 +204,30 @@ export class CrawlerEngine {
                 ctx.response = response ?? undefined;
                 ctx.status = response?.status();
                 ctx.finalUrl = response?.url();
+
+                const attempts = this.rateLimitRetries.get(item.id) ?? 0;
+                if (ctx.status === 429 && attempts < RATE_LIMIT_MAX_RETRIES) {
+                    this.rateLimitRetries.set(item.id, attempts + 1);
+                    const previous = this.rateLimiter.currentIntervalMs;
+                    const next = Math.min(
+                        RATE_LIMIT_MAX_INTERVAL_MS,
+                        Math.max(previous, RATE_LIMIT_MIN_INTERVAL_MS) * RATE_LIMIT_BACKOFF_FACTOR,
+                    );
+                    this.rateLimiter.setIntervalMs(Math.max(previous, next));
+                    const retryAfterMs = parseRetryAfterMs(response?.headers()["retry-after"]);
+                    const cooldown = Math.min(
+                        RATE_LIMIT_MAX_COOLDOWN_MS,
+                        retryAfterMs ?? RATE_LIMIT_DEFAULT_COOLDOWN_MS,
+                    );
+                    deferredReadyAt = Math.max(deferredReadyAt, Date.now() + cooldown);
+                    deferredUrls.push({ id: item.id, url: item.url });
+                    deferred = true;
+                    console.error(
+                        `[rate-limit] HTTP 429 on ${item.url}: rate limit increased from ${previous} ms to ${this.rateLimiter.currentIntervalMs} ms; retry ${attempts + 1}/${RATE_LIMIT_MAX_RETRIES} scheduled later.`,
+                    );
+                    return true;
+                }
+
                 const statusMessage =
                     ctx.response?.statusText() || getStatusMessage(ctx.status) || null;
 
@@ -309,29 +348,35 @@ export class CrawlerEngine {
                     state.errorCount += 1;
                 }
             } finally {
-                await this.registry.runPhase("beforeFinally", ctx);
-                if (!ctx.audited) {
-                    state.warningCount += 1;
-                    ctx.findings.push({
-                        plugin: "engine",
-                        category: "resources",
-                        type: "warning",
-                        code: "URL_NOT_AUDITED",
-                        message: "This URL is not supported",
-                        url: ctx.url,
-                    });
-                }
-                state.processedCount += 1;
-                state.activeWorkers -= 1;
+                if (deferred) {
+                    state.activeWorkers -= 1;
+                    await page.close();
+                } else {
+                    await this.registry.runPhase("beforeFinally", ctx);
+                    if (!ctx.audited) {
+                        state.warningCount += 1;
+                        ctx.findings.push({
+                            plugin: "engine",
+                            category: "resources",
+                            type: "warning",
+                            code: "URL_NOT_AUDITED",
+                            message: "This URL is not supported",
+                            url: ctx.url,
+                        });
+                    }
+                    state.processedCount += 1;
+                    state.activeWorkers -= 1;
 
-                await page.close();
-                ctx.report.auditors = ctx.auditors;
-                await this.registry.runPhase("finally", ctx);
+                    await page.close();
+                    ctx.report.auditors = ctx.auditors;
+                    await this.registry.runPhase("finally", ctx);
 
-                if (!failedInStore) {
-                    this.persistProcessedUrl(runId, item.id, ctx, allowedHosts);
+                    if (!failedInStore) {
+                        this.persistProcessedUrl(runId, item.id, ctx, allowedHosts);
+                    }
                 }
             }
+            return deferred;
         };
 
         try {
@@ -351,11 +396,23 @@ export class CrawlerEngine {
                 }
 
                 if (batch.length === 0) {
-                    break;
+                    if (deferredUrls.length === 0 || this.stopRequested) {
+                        break;
+                    }
+                    const waitMs = Math.max(0, deferredReadyAt - Date.now());
+                    console.error(
+                        `[rate-limit] Retrying ${deferredUrls.length} URL(s) that hit HTTP 429 in ${Math.ceil(waitMs / 1000)}s (current rate limit: ${this.rateLimiter.currentIntervalMs} ms).`,
+                    );
+                    await sleep(waitMs);
+                    for (const d of deferredUrls.splice(0)) {
+                        this.store.requeueUrl(runId, d.id);
+                        state.queueSize += 1;
+                    }
+                    continue;
                 }
 
-                await Promise.all(batch.map(processOne));
-                visited += batch.length;
+                const results = await Promise.all(batch.map(processOne));
+                visited += results.filter((d) => !d).length;
 
                 if (this.stopRequested) {
                     state.queueSize = 0;

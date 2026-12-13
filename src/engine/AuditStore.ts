@@ -186,6 +186,12 @@ export class AuditStore {
         return row;
     }
 
+    public requeueUrl(runId: number, urlId: number): void {
+        this.db
+            .prepare(`UPDATE urls SET status = 'queued' WHERE run_id = ? AND id = ?`)
+            .run(runId, urlId);
+    }
+
     public markUrlFailed(runId: number, urlId: number, errorMessage: string): void {
         this.db
             .prepare(

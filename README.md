@@ -279,6 +279,8 @@ Typical values:
 
 `RATE_LIMIT_MS` defines the minimum delay between navigation requests.
 
+On an HTTP `429` response, the crawler logs an error in the console, doubles the current rate limit (up to 30 s), and retries the URL once the rest of the queue is processed (after the `Retry-After` delay when provided, 5 s otherwise), up to 3 retries per URL.
+
 Examples:
 
 | Value  | Behavior          |

@@ -4,7 +4,15 @@ export class RateLimiter {
     private nextAllowedTime = 0;
     private queue: Promise<void> = Promise.resolve();
 
-    constructor(private readonly intervalMs: number) {}
+    constructor(private intervalMs: number) {}
+
+    get currentIntervalMs(): number {
+        return this.intervalMs;
+    }
+
+    setIntervalMs(intervalMs: number): void {
+        this.intervalMs = intervalMs;
+    }
 
     async wait(): Promise<void> {
         if (this.intervalMs <= 0) {

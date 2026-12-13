@@ -10,6 +10,14 @@ export function parseMime(contentType?: string): string | undefined {
     return contentType.split(";")[0].trim().toLowerCase();
 }
 
+export function parseRetryAfterMs(value?: string, now = Date.now()): number | undefined {
+    if (!value) return undefined;
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+    const date = Date.parse(trimmed);
+    return Number.isNaN(date) ? undefined : Math.max(0, date - now);
+}
+
 export function isSameOrigin(a: string, b: string): boolean {
     return new URL(a).origin === new URL(b).origin;
 }
